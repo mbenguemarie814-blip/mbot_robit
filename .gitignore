@@ -1,0 +1,32 @@
+# Dépendances et builds
+node_modules/
+dist/
+dist-ssr/
+.output/
+.vinxi/
+.wrangler/
+.tanstack/
+*.tsbuildinfo
+
+# PlatformIO (ESP32)
+.pio/
+.vscode/
+
+# Gros fichiers / installeurs
+*.deb
+
+# IDE (JetBrains)
+.idea/
+
+# Secrets
+.env
+.env.*
+.dev.vars
+*.pem
+
+# Divers
+.DS_Store
+*.log
+
+# spark-lab : dépôt séparé (compte alphonse8141412), non inclus ici
+spark-lab/
