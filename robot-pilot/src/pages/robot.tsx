@@ -6,10 +6,11 @@ import { PageHeader } from "@/components/app/PageHeader";
 import {
   Bot, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Gauge,
   Music, Lightbulb, Power, X, Sparkles, Plus, MoveVertical, MoveHorizontal,
-  Footprints, Disc3, WifiOff,
+  Footprints, Disc3, WifiOff, Radar, TriangleAlert, Info,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useRobot } from "@/hooks/use-robot";
+import type { AutoPhase } from "@/lib/robot/autopilot";
 import { Link } from "@tanstack/react-router";
 
 
@@ -20,7 +21,7 @@ type WidgetKind =
     | "vbuttons" | "hbuttons"
     | "speed" | "stop"
     | "led" | "dance"
-    | "mode";
+    | "mode" | "auto";
 
 type Widget = { id: string; kind: WidgetKind };
 
@@ -36,6 +37,7 @@ const PALETTE: { kind: WidgetKind; label: string; tint: string }[] = [
   { kind: "led",      label: "LED",              tint: "from-lemon to-coral" },
   { kind: "dance",    label: "Danser",           tint: "from-primary to-mint" },
   { kind: "mode",     label: "Walk / Roll",      tint: "from-cyan to-coral" },
+  { kind: "auto",     label: "Pilote auto",      tint: "from-mint to-primary" },
 ];
 
 function RobotCtl() {
@@ -45,7 +47,7 @@ function RobotCtl() {
   ]);
   const dragKind = useRef<WidgetKind | null>(null);
   const [hover, setHover] = useState(false);
-  const { isConnected, status, robot, telemetry } = useRobot();
+  const { isConnected, status, robot, telemetry, notice } = useRobot();
 
   const add = (kind: WidgetKind) =>
       setWidgets((w) => [...w, { id: crypto.randomUUID(), kind }]);
@@ -76,6 +78,17 @@ function RobotCtl() {
                 )}
                 {telemetry.line !== undefined && <span>➖ Ligne : {telemetry.line}</span>}
                 {telemetry.light !== undefined && <span>💡 {telemetry.light}</span>}
+              </div>
+          )}
+
+          {/* Arrêt de sécurité, reconnexion Bluetooth… */}
+          {notice && (
+              <div className={`mb-4 flex items-center gap-3 p-3 rounded-2xl border text-sm ${
+                  notice.level === "warn" ? "bg-coral/10 border-coral/30" : "bg-cyan/10 border-cyan/30"}`}>
+                {notice.level === "warn"
+                    ? <TriangleAlert className="size-4 shrink-0 text-coral" />
+                    : <Info className="size-4 shrink-0 text-cyan" />}
+                <span>{notice.message}</span>
               </div>
           )}
 
@@ -242,6 +255,7 @@ function WidgetThumb({ kind }: { kind: WidgetKind }) {
     case "led": return <Lightbulb className="size-6 text-white" />;
     case "dance": return <Music className="size-6 text-white" />;
     case "mode": return <div className="flex gap-0.5 text-white"><Footprints className="size-4" /><Disc3 className="size-4" /></div>;
+    case "auto": return <Radar className="size-6 text-white" />;
   }
 }
 
@@ -260,6 +274,7 @@ function WidgetView({ kind }: { kind: WidgetKind }) {
     case "led":       return <LedToggle />;
     case "dance":     return <DanceButton />;
     case "mode":      return <WalkRoll />;
+    case "auto":      return <AutoDrive />;
   }
 }
 
@@ -594,4 +609,67 @@ function WalkRoll() {
       </div>
   );
 }
+// ─── Pilote automatique (évitement d'obstacles) ─────────────────────────────
+
+const PHASES: Record<AutoPhase, { label: string; color: string }> = {
+  cruise: { label: "🚗 Tout droit", color: "text-mint" },
+  avoid:  { label: "↪️ Contourne l'obstacle", color: "text-lemon-foreground" },
+  pass:   { label: "➡️ Passe à côté", color: "text-cyan" },
+  return: { label: "↩️ Reprend sa direction", color: "text-primary" },
+  rescue: { label: "⛔ Trop près ! Marche arrière", color: "text-coral" },
+  blind:  { label: "🙈 Capteur muet : arrêt", color: "text-muted-foreground" },
+};
+
+function AutoDrive() {
+  const { isConnected, canAuto, auto, telemetry, startAuto, stopAuto, setAutoOptions } = useRobot();
+  const [avoidCm, setAvoidCm] = useState(auto?.options.avoidCm ?? 35);
+
+  if (!isConnected) return <p className="text-xs text-muted-foreground text-center">Connecte un robot pour l'activer.</p>;
+  if (!canAuto) return <p className="text-xs text-muted-foreground text-center">Ce robot n'a pas de capteur de distance.</p>;
+
+  const running = auto !== null;
+  const phase = auto ? PHASES[auto.phase] : null;
+  const d = telemetry.distance;
+
+  return (
+      <div className="flex flex-col items-center gap-3 w-full px-2">
+        <button
+            onClick={() => (running ? stopAuto() : startAuto({ avoidCm }))}
+            className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-display font-bold text-white shadow-lg active:scale-95 transition ${
+                running ? "bg-coral" : "bg-mint"}`}
+        >
+          {running ? <Power className="size-5" /> : <Radar className="size-5" />}
+          {running ? "Arrêter" : "Conduite auto"}
+        </button>
+
+        <div className="text-sm font-semibold min-h-5">
+          {phase ? <span className={phase.color}>{phase.label}</span>
+                 : <span className="text-muted-foreground">À l'arrêt</span>}
+        </div>
+        <div className="text-xs text-muted-foreground">
+          📏 {d === undefined ? "—" : d <= 0 || d >= 400 ? "rien devant" : `${d} cm`}
+          {running && <> · 🧱 {auto.avoided} obstacle{auto.avoided > 1 ? "s" : ""} contourné{auto.avoided > 1 ? "s" : ""}</>}
+        </div>
+
+        <label className="w-full text-xs">
+          <div className="flex justify-between mb-1">
+            <span>Contourner à</span><span className="font-bold">{avoidCm} cm</span>
+          </div>
+          <input
+              type="range" min="20" max="60" step="5" value={avoidCm}
+              onChange={(e) => {
+                const v = +e.target.value;
+                setAvoidCm(v);
+                setAutoOptions({ avoidCm: v });
+              }}
+              className="w-full accent-[var(--mint)]"
+          />
+        </label>
+        <div className="text-[11px] text-muted-foreground text-center">
+          Touche le joystick ou STOP pour reprendre la main.
+        </div>
+      </div>
+  );
+}
+
 export default RobotCtl;

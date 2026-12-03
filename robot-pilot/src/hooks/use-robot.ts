@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     robotConnection,
+    type AutoOptions,
+    type AutoState,
     type ConnectionMode,
     type ConnectionStatus,
+    type Notice,
     type RobotCommand,
     type RobotInfo,
     type Telemetry,
 } from "@/lib/robot-connection";
 
-export type { ConnectionMode, ConnectionStatus, RobotCommand, RobotInfo, Telemetry };
+export type { AutoOptions, AutoState, ConnectionMode, ConnectionStatus, Notice, RobotCommand, RobotInfo, Telemetry };
 
 export function useRobot() {
     const [status, setStatus] = useState<ConnectionStatus>(robotConnection.status);
@@ -17,6 +20,8 @@ export function useRobot() {
     const [lastData, setLastData] = useState<string | null>(null);
     const [robot, setRobot] = useState<RobotInfo | null>(robotConnection.robot);
     const [telemetry, setTelemetry] = useState<Telemetry>(robotConnection.telemetry);
+    const [notice, setNotice] = useState<Notice | null>(robotConnection.notice);
+    const [auto, setAuto] = useState<AutoState | null>(robotConnection.auto);
 
     useEffect(() => {
         return robotConnection.subscribe((event) => {
@@ -30,6 +35,8 @@ export function useRobot() {
                 case "robot": setRobot(event.robot); break;
                 case "telemetry": setTelemetry(event.telemetry); break;
                 case "data": setLastData(event.raw); break;
+                case "notice": setNotice(event.notice); break;
+                case "auto": setAuto(event.auto); break;
             }
         });
     }, []);
@@ -56,6 +63,10 @@ export function useRobot() {
 
     const rename = useCallback((name: string) => robotConnection.rename(name), []);
 
+    const startAuto = useCallback((o?: Partial<AutoOptions>) => robotConnection.startAuto(o), []);
+    const stopAuto = useCallback(() => robotConnection.stopAuto(), []);
+    const setAutoOptions = useCallback((o: Partial<AutoOptions>) => robotConnection.setAutoOptions(o), []);
+
     const setBaud = useCallback((baud: number) => { robotConnection.baud = baud; }, []);
     const setWsUrl = useCallback((url: string) => { robotConnection.wsUrl = url; }, []);
 
@@ -68,6 +79,12 @@ export function useRobot() {
         lastData,
         robot,
         telemetry,
+        notice,
+        auto,
+        canAuto: robot !== null && robotConnection.canAuto,
+        startAuto,
+        stopAuto,
+        setAutoOptions,
         connect,
         disconnect,
         send,

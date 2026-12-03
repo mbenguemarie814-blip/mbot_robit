@@ -6,9 +6,10 @@
 import { BleTransport, SerialTransport, WebSocketTransport, type Transport } from "./robot/transports";
 import { detectRobot } from "./robot/detect";
 import { getRobotName, robotKey, setRobotName } from "./robot/names";
-import type { RobotCommand, RobotDriver, RobotInfo, Telemetry } from "./robot/types";
+import { Autopilot, DEFAULT_AUTO, type AutoOptions, type AutoState } from "./robot/autopilot";
+import { wheelsToJoy, type RobotCommand, type RobotDriver, type RobotInfo, type Telemetry } from "./robot/types";
 
-export type { RobotCommand, RobotInfo, Telemetry };
+export type { RobotCommand, RobotInfo, Telemetry, AutoOptions, AutoState };
 export { serializeCommand } from "./robot/drivers/jeunesse";
 
 export type ConnectionMode = "webserial" | "websocket" | "wifi" | "bluetooth";
@@ -18,7 +19,16 @@ export type ConnectionEvent =
     | { type: "status"; status: ConnectionStatus; error?: string; step?: string }
     | { type: "robot"; robot: RobotInfo | null }
     | { type: "telemetry"; telemetry: Telemetry }
-    | { type: "data"; raw: string };
+    | { type: "data"; raw: string }
+    /** Message à montrer à l'élève (arrêt de sécurité, reconnexion…). null = effacer. */
+    | { type: "notice"; notice: Notice | null }
+    /** Conduite automatique : état courant, null = arrêtée. */
+    | { type: "auto"; auto: AutoState | null };
+
+export type Notice = { level: "info" | "warn"; message: string };
+
+/** Commandes qui font bouger le robot : elles reprennent la main sur la conduite auto. */
+const MOTION: RobotCommand["cmd"][] = ["JOY", "DIR", "STOP", "DANCE"];
 
 type Listener = (event: ConnectionEvent) => void;
 
@@ -30,9 +40,45 @@ export class RobotConnection {
     private _status: ConnectionStatus = "idle";
     private _robot: RobotInfo | null = null;
     private _telemetry: Telemetry = {};
+    private _notice: Notice | null = null;
+    private autopilot: Autopilot | null = null;
+    private autoOptions: AutoOptions = { ...DEFAULT_AUTO };
 
     wsUrl = "ws://192.168.4.1:81";
     baud = 115200;
+
+    constructor() {
+        if (typeof window === "undefined") return;
+        // ─── Arrêts de sécurité ──────────────────────────────────────────────
+        // Le firmware d'usine du mBot garde la dernière consigne moteurs :
+        // l'app doit donc dire STOP elle-même dès qu'elle risque de ne plus
+        // pouvoir le faire.
+        document.addEventListener("visibilitychange", () => {
+            // Onglet caché : le navigateur ralentit les timers (conduite auto
+            // aveugle) et on ne voit plus le robot → tout s'arrête.
+            if (document.visibilityState === "hidden") this.safetyStop("Onglet caché : robot arrêté par sécurité.", true);
+        });
+        window.addEventListener("pagehide", () => this.safetyStop("Page fermée.", true));
+        // Fenêtre qui perd le focus pendant un pilotage manuel : le
+        // « doigt levé » (pointerup) risque de ne jamais arriver → stop.
+        // La conduite auto, elle, continue (la page reste visible).
+        window.addEventListener("blur", () => {
+            if (!this.autopilot?.running) this.safetyStop(null, false);
+        });
+    }
+
+    private safetyStop(message: string | null, stopAuto: boolean) {
+        if (!this.driver || this._status !== "connected") return;
+        const wasAuto = !!this.autopilot?.running;
+        if (stopAuto) this.stopAutoLoop();
+        void this.driver.handle({ cmd: "STOP" }).catch(() => {});
+        if (message && (wasAuto || stopAuto)) this.setNotice({ level: "warn", message });
+    }
+
+    private setNotice(n: Notice | null) {
+        this._notice = n;
+        this.emit({ type: "notice", notice: n });
+    }
 
     subscribe(cb: Listener): () => void {
         this.listeners.add(cb);
@@ -50,6 +96,8 @@ export class RobotConnection {
     get robot() { return this._robot; }
     get telemetry() { return this._telemetry; }
     get isConnected() { return this._status === "connected"; }
+    get notice() { return this._notice; }
+    get auto(): AutoState | null { return this.autopilot?.running ? this.autopilot.state : null; }
 
     /** Connecte, détecte le robot. Retourne ses infos (lève une erreur si échec). */
     async connect(mode: ConnectionMode): Promise<RobotInfo> {
@@ -66,6 +114,16 @@ export class RobotConnection {
         this.sink = (d) => early.push(d);
         transport.onBytes((d) => this.sink(d));
         transport.onLost((reason) => void this.lost(reason));
+        transport.onReconnect?.((phase) => {
+            if (phase === "trying") {
+                this.stopAutoLoop();
+                this.setNotice({ level: "warn", message: "Bluetooth perdu… reconnexion en cours (le robot peut encore rouler !)" });
+            } else {
+                // Liaison revenue : premier ordre = STOP
+                void this.driver?.handle({ cmd: "STOP" }).catch(() => {});
+                this.setNotice({ level: "info", message: "Bluetooth reconnecté — robot arrêté par sécurité." });
+            }
+        });
 
         try {
             this.transport = transport;
@@ -85,8 +143,12 @@ export class RobotConnection {
                     : `WiFi ${this.wsUrl}`,
             };
             this._telemetry = {};
+            this.setNotice(null);
             driver.start(
-                (t) => { this._telemetry = { ...this._telemetry, ...t }; this.emit({ type: "telemetry", telemetry: this._telemetry }); },
+                (t) => {
+                    this._telemetry = { ...this._telemetry, ...t, ...(t.distance !== undefined ? { distanceAt: Date.now() } : {}) };
+                    this.emit({ type: "telemetry", telemetry: this._telemetry });
+                },
                 (line) => this.emit({ type: "data", raw: line }),
             );
             this.emit({ type: "robot", robot: this._robot });
@@ -106,6 +168,7 @@ export class RobotConnection {
 
     private async lost(reason: string) {
         if (!this.transport) return;
+        this.stopAutoLoop();
         await this.driver?.dispose().catch(() => {});
         await this.transport.close().catch(() => {});
         this.transport = null;
@@ -116,6 +179,7 @@ export class RobotConnection {
     }
 
     async disconnect() {
+        this.stopAutoLoop();
         const transport = this.transport;
         this.transport = null;
         try {
@@ -140,7 +204,56 @@ export class RobotConnection {
 
     async send(command: RobotCommand) {
         if (!this.driver || this._status !== "connected") return;
+        // Un geste manuel (joystick, flèches, STOP, danse) reprend la main
+        if (this.autopilot?.running && MOTION.includes(command.cmd)) this.stopAutoLoop();
+        if (MOTION.includes(command.cmd) && this._notice) this.setNotice(null);
         await this.driver.handle(command);
+    }
+
+    // ─── Conduite automatique ────────────────────────────────────────────────
+
+    /** Le robot connecté peut-il conduire seul ? (roues + capteur de distance) */
+    get canAuto() {
+        const caps = this._robot?.caps ?? [];
+        return caps.includes("drive") && caps.includes("distance");
+    }
+
+    startAuto(options?: Partial<AutoOptions>) {
+        const driver = this.driver;
+        if (!driver || this._status !== "connected" || !this.canAuto) return;
+        if (options) this.autoOptions = { ...this.autoOptions, ...options };
+        if (this.autopilot?.running) { this.autopilot.setOptions(this.autoOptions); return; }
+        this.setNotice(null);
+        this.autopilot = new Autopilot(
+            (l, r) => { const j = wheelsToJoy(l, r); return driver.handle({ cmd: "JOY", x: j.x, y: j.y }); },
+            () => this._telemetry,
+            (state) => this.emit({ type: "auto", auto: state }),
+            this.autoOptions,
+        );
+        driver.setPollFocus?.("distance");
+        this.autopilot.start();
+        this.emit({ type: "auto", auto: this.autopilot.state });
+    }
+
+    setAutoOptions(options: Partial<AutoOptions>) {
+        this.autoOptions = { ...this.autoOptions, ...options };
+        this.autopilot?.setOptions(this.autoOptions);
+    }
+
+    /** Arrête la conduite auto ET le robot. */
+    stopAuto() {
+        if (!this.autopilot?.running) return;
+        this.stopAutoLoop();
+        void this.driver?.handle({ cmd: "STOP" }).catch(() => {});
+    }
+
+    /** Arrête seulement la boucle (l'appelant envoie sa propre consigne). */
+    private stopAutoLoop() {
+        if (!this.autopilot?.running) return;
+        this.autopilot.stop();
+        this.autopilot = null;
+        this.driver?.setPollFocus?.("all");
+        this.emit({ type: "auto", auto: null });
     }
 
     /** Envoi brut (debug) : texte tel quel. */

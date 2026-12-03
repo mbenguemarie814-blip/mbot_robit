@@ -20,6 +20,8 @@ export interface Telemetry {
     distance?: number;   // cm (-1 = pas d'écho)
     line?: number;       // 0 = 2 capteurs sur noir … 3 = 2 sur blanc
     light?: number;      // 0-1023
+    /** Date.now() de la dernière mesure de distance reçue (fraîcheur, conduite auto). */
+    distanceAt?: number;
 }
 
 export interface RobotInfo {
@@ -43,6 +45,8 @@ export interface RobotDriver {
     start(onTelemetry: (t: Telemetry) => void, onLine: (line: string) => void): void;
     /** Arrête les moteurs et les timers. */
     dispose(): Promise<void>;
+    /** Optionnel : "distance" = lire l'ultrason le plus souvent possible (conduite auto). */
+    setPollFocus?(focus: "all" | "distance"): void;
 }
 
 // ─── Helpers partagés ───────────────────────────────────────────────────────
@@ -74,6 +78,13 @@ export function dirToWheels(dir: "F" | "B" | "L" | "R" | "S"): [number, number] 
 export function hexToRgb(color?: string): [number, number, number] {
     const h = (color ?? "#ffffff").replace("#", "").padEnd(6, "f");
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+/** Vitesses roue gauche / droite (-1…1) → joystick 0-255 (inverse de mixJoystick). */
+export function wheelsToJoy(l: number, r: number): { x: number; y: number } {
+    const fwd = (clamp(l, -1, 1) + clamp(r, -1, 1)) / 2;
+    const turn = (clamp(l, -1, 1) - clamp(r, -1, 1)) / 2;
+    return { x: Math.round(clamp(127.5 + turn * 127.5, 0, 255)), y: Math.round(clamp(127.5 - fwd * 127.5, 0, 255)) };
 }
 
 export { clamp };

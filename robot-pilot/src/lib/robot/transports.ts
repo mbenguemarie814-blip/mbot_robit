@@ -22,6 +22,8 @@ export interface Transport {
     onBytes(cb: (data: Uint8Array) => void): void;
     /** Appelé quand la liaison tombe sans qu'on l'ait demandé (câble, WiFi, BLE). */
     onLost(cb: (reason: string) => void): void;
+    /** Optionnel : la liaison tente de se rétablir seule ("trying"), puis y arrive ("ok"). */
+    onReconnect?(cb: (phase: "trying" | "ok") => void): void;
 }
 
 /** Ce que CE navigateur permet (affiché sur la page Connexion, utile pour les tests multi-appareils). */
@@ -179,10 +181,18 @@ export class BleTransport implements Transport {
     hint: TransportHint = { kind: "bluetooth" };
     private device: BluetoothDevice | null = null;
     private writeChar: BluetoothRemoteGATTCharacteristic | null = null;
+    private notifyChar: BluetoothRemoteGATTCharacteristic | null = null;
     private bytesCb: (d: Uint8Array) => void = () => {};
     private lostCb: (r: string) => void = () => {};
+    private reconnectCb: (phase: "trying" | "ok") => void = () => {};
     private closing = false;
+    private reconnecting = false;
     private queue: Promise<void> = Promise.resolve();
+
+    private onNotify = (e: Event) => {
+        const v = (e.target as BluetoothRemoteGATTCharacteristic).value!;
+        this.bytesCb(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+    };
 
     async open() {
         if (!navigator.bluetooth) {
@@ -202,34 +212,68 @@ export class BleTransport implements Transport {
             ],
             optionalServices: [MAKEBLOCK.service, NUS.service],
         });
-        this.device.addEventListener("gattserverdisconnected", () => {
-            if (!this.closing) this.lostCb("Bluetooth déconnecté");
-        });
-        const server = await this.device.gatt!.connect();
+        this.device.addEventListener("gattserverdisconnected", () => void this.disconnected());
+        await this.setup();
+    }
 
+    /** Connexion GATT + caractéristiques + notifications (aussi utilisé pour se reconnecter). */
+    private async setup() {
+        const device = this.device!;
+        const server = await device.gatt!.connect();
+        let writeChar: BluetoothRemoteGATTCharacteristic;
         let notifyChar: BluetoothRemoteGATTCharacteristic;
         try {
             const svc = await server.getPrimaryService(MAKEBLOCK.service);
-            this.writeChar = await svc.getCharacteristic(MAKEBLOCK.write);
+            writeChar = await svc.getCharacteristic(MAKEBLOCK.write);
             notifyChar = await svc.getCharacteristic(MAKEBLOCK.notify);
-            this.hint = { kind: "bluetooth", bleProfile: "makeblock", bleName: this.device.name };
+            this.hint = { kind: "bluetooth", bleProfile: "makeblock", bleName: device.name };
         } catch {
             const svc = await server.getPrimaryService(NUS.service);
-            this.writeChar = await svc.getCharacteristic(NUS.write);
+            writeChar = await svc.getCharacteristic(NUS.write);
             notifyChar = await svc.getCharacteristic(NUS.notify);
-            this.hint = { kind: "bluetooth", bleProfile: "nus", bleName: this.device.name };
+            this.hint = { kind: "bluetooth", bleProfile: "nus", bleName: device.name };
         }
-        notifyChar.addEventListener("characteristicvaluechanged", (e) => {
-            const v = (e.target as BluetoothRemoteGATTCharacteristic).value!;
-            this.bytesCb(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
-        });
+        // Chrome peut rendre le même objet après reconnexion : pas d'écouteur en double
+        this.notifyChar?.removeEventListener("characteristicvaluechanged", this.onNotify);
+        notifyChar.addEventListener("characteristicvaluechanged", this.onNotify);
         await notifyChar.startNotifications();
+        this.notifyChar = notifyChar;
+        this.writeChar = writeChar;
+    }
+
+    /**
+     * Le module Bluetooth a décroché. Le firmware d'usine du mBot garde la
+     * dernière consigne moteurs : s'il roulait, il continue ! On tente donc
+     * de se reconnecter tout de suite (sans nouvelle fenêtre de choix) pour
+     * pouvoir lui envoyer STOP.
+     */
+    private async disconnected() {
+        if (this.closing || this.reconnecting) return;
+        this.reconnecting = true;
+        this.writeChar = null;
+        this.reconnectCb("trying");
+        try {
+            for (const delay of [200, 800, 1500, 2500]) {
+                await new Promise((r) => setTimeout(r, delay));
+                if (this.closing || !this.device) return;
+                try {
+                    await this.setup();
+                    if (this.closing) return;
+                    this.reconnectCb("ok");
+                    return;
+                } catch { /* nouvel essai */ }
+            }
+            if (!this.closing) this.lostCb("Bluetooth déconnecté (reconnexion impossible : le robot est-il éteint ou trop loin ?)");
+        } finally {
+            this.reconnecting = false;
+        }
     }
 
     async close() {
         this.closing = true;
         try { this.device?.gatt?.disconnect(); } catch { /* ignore */ }
-        this.device = null; this.writeChar = null;
+        this.notifyChar?.removeEventListener("characteristicvaluechanged", this.onNotify);
+        this.device = null; this.writeChar = null; this.notifyChar = null;
     }
 
     write(data: Uint8Array): Promise<void> {
@@ -251,4 +295,5 @@ export class BleTransport implements Transport {
 
     onBytes(cb: (d: Uint8Array) => void) { this.bytesCb = cb; }
     onLost(cb: (r: string) => void) { this.lostCb = cb; }
+    onReconnect(cb: (phase: "trying" | "ok") => void) { this.reconnectCb = cb; }
 }

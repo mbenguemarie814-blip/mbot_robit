@@ -102,6 +102,7 @@ export class MakeblockDriver implements RobotDriver {
     private lastDrive = "";
     private danceToken = 0;
     private polling = false;
+    private focus: "all" | "distance" = "all";
     private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(write: (d: Uint8Array) => Promise<void>, info: Partial<RobotInfo> = {}) {
@@ -123,6 +124,53 @@ export class MakeblockDriver implements RobotDriver {
 
     feed(data: Uint8Array) { this.parser.push(data); }
 
+    // ─── File d'envoi avec priorité ─────────────────────────────────────────
+    // Une seule écriture à la fois (le Bluetooth est lent : ~30-50 ms par paquet).
+    // La consigne moteurs a sa propre case « urgente » : elle passe AVANT les
+    // lectures de capteurs / LED / sons en attente, et une nouvelle consigne
+    // remplace l'ancienne pas encore partie (on ne rejoue pas tout le joystick).
+
+    private urgent: Uint8Array | null = null;
+    private urgentWaiters: (() => void)[] = [];
+    private outbox: { data: Uint8Array; resolve: () => void; reject: (e: unknown) => void }[] = [];
+    private sending = false;
+
+    private send(data: Uint8Array): Promise<void> {
+        return new Promise((resolve, reject) => {
+            this.outbox.push({ data, resolve, reject });
+            void this.pump();
+        });
+    }
+
+    private async pump() {
+        if (this.sending) return;
+        this.sending = true;
+        try {
+            for (;;) {
+                if (this.urgent) {
+                    const frame = this.urgent, key = this.urgentKey;
+                    const waiters = this.urgentWaiters;
+                    this.urgent = null;
+                    this.urgentWaiters = [];
+                    try {
+                        await this.write(frame);
+                    } catch {
+                        // Envoi raté : on oublie cette consigne, sinon la même
+                        // position du joystick ne serait plus jamais renvoyée.
+                        if (this.lastDrive === key) this.lastDrive = "";
+                    }
+                    waiters.forEach((w) => w());
+                    continue;
+                }
+                const job = this.outbox.shift();
+                if (!job) break;
+                try { await this.write(job.data); job.resolve(); } catch (e) { job.reject(e); }
+            }
+        } finally {
+            this.sending = false;
+        }
+    }
+
     /** Lit une valeur (capteur, version…). null si le robot ne répond pas. */
     get(device: number, port?: number, timeoutMs = 400): Promise<Value | null> {
         const index = this.nextIndex;
@@ -130,44 +178,34 @@ export class MakeblockDriver implements RobotDriver {
         return new Promise((resolve) => {
             const timer = setTimeout(() => { this.pending.delete(index); resolve(null); }, timeoutMs);
             this.pending.set(index, (v) => { clearTimeout(timer); resolve(v); });
-            this.write(ff55(index, 1, device, port === undefined ? [] : [port])).catch(() => resolve(null));
+            this.send(ff55(index, 1, device, port === undefined ? [] : [port]))
+                .catch(() => { clearTimeout(timer); this.pending.delete(index); resolve(null); });
         });
     }
 
     private run(device: number, payload: number[]) {
-        return this.write(ff55(0, 2, device, payload));
+        return this.send(ff55(0, 2, device, payload));
     }
 
-    /** l, r entre -1 et 1 (roue gauche / droite, positif = avant). */
-    private drive(l: number, r: number) {
+    private urgentKey = "";
+
+    /**
+     * l, r entre -1 et 1 (roue gauche / droite, positif = avant).
+     * La promesse se résout quand la consigne est partie (ou a échoué : jamais d'erreur).
+     */
+    private drive(l: number, r: number): Promise<void> {
         const max = (this.speed / 100) * 255;
         const m1 = -clamp(l, -1, 1) * max;   // M1 monté à l'envers
         const m2 = clamp(r, -1, 1) * max;
         const key = `${Math.round(m1)},${Math.round(m2)}`;
         if (key === this.lastDrive) return Promise.resolve();
         this.lastDrive = key;
-        const frame = [...int16(m1), ...int16(m2)];
-        // Liaison lente (Bluetooth) : pendant un envoi, on ne garde que la
-        // DERNIÈRE consigne au lieu d'empiler les positions du joystick.
-        if (this.driveBusy) { this.driveNext = frame; return Promise.resolve(); }
-        return this.flushDrive(frame);
-    }
-
-    private driveBusy = false;
-    private driveNext: number[] | null = null;
-
-    private async flushDrive(frame: number[]) {
-        this.driveBusy = true;
-        try {
-            let next: number[] | null = frame;
-            while (next) {
-                this.driveNext = null;
-                await this.run(DEV.DUAL_MOTOR, next);
-                next = this.driveNext;
-            }
-        } finally {
-            this.driveBusy = false;
-        }
+        this.urgent = ff55(0, 2, DEV.DUAL_MOTOR, [...int16(m1), ...int16(m2)]);
+        this.urgentKey = key;
+        return new Promise((resolve) => {
+            this.urgentWaiters.push(resolve);
+            void this.pump();
+        });
     }
 
     private led(r: number, g: number, b: number) {
@@ -219,20 +257,23 @@ export class MakeblockDriver implements RobotDriver {
             const t: Telemetry = {};
             const d = await this.get(DEV.ULTRASONIC, PORT.P3);
             if (typeof d === "number") t.distance = Math.round(d * 10) / 10;
-            if (tick % 2 === 0) {
+            const all = this.focus === "all";
+            if (all && tick % 2 === 0) {
                 const l = await this.get(DEV.LINE, PORT.P2);
                 if (typeof l === "number") t.line = l;
             }
-            if (tick % 5 === 0) {
+            if (all && tick % 5 === 0) {
                 const li = await this.get(DEV.LIGHT, PORT.LIGHT_ONBOARD);
                 if (typeof li === "number") t.light = Math.round(li);
             }
             tick++;
             if (Object.keys(t).length) onTelemetry(t);
-            if (this.polling) this.pollTimer = setTimeout(loop, 120);
+            if (this.polling) this.pollTimer = setTimeout(loop, all ? 120 : 40);
         };
         void loop();
     }
+
+    setPollFocus(focus: "all" | "distance") { this.focus = focus; }
 
     async dispose() {
         this.polling = false;
