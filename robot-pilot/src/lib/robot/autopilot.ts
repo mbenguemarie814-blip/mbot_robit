@@ -18,21 +18,42 @@
 
 import type { Telemetry } from "./types";
 
-export type AutoPhase = "cruise" | "avoid" | "pass" | "return" | "rescue" | "blind";
+/** Modes automatiques : contourner les obstacles, ou suivre une ligne noire (linefollow.ts). */
+export type AutoMode = "obstacle" | "line";
+
+export type AutoPhase =
+    // contournement d'obstacles
+    | "cruise" | "avoid" | "pass" | "return" | "rescue"
+    // suivi de ligne
+    | "line" | "left" | "right" | "search" | "lost" | "obstacle"
+    // commun : capteur muet → arrêt
+    | "blind";
 
 export interface AutoOptions {
-    /** En dessous : le robot commence à contourner (cm). */
+    /** Contournement : en dessous, le robot commence à contourner (cm). */
     avoidCm: number;
+    /** Suivi de ligne : part de la vitesse du widget Vitesse (0,3 … 1). */
+    lineSpeed: number;
 }
 
 export interface AutoState {
+    mode: AutoMode;
     phase: AutoPhase;
-    /** Nombre d'obstacles contournés depuis le démarrage. */
+    /** Obstacles contournés (mode obstacle) ou virages pris (mode ligne). */
     avoided: number;
     options: AutoOptions;
 }
 
-export const DEFAULT_AUTO: AutoOptions = { avoidCm: 35 };
+export const DEFAULT_AUTO: AutoOptions = { avoidCm: 35, lineSpeed: 0.6 };
+
+/** Ce que la connexion attend d'un mode automatique. */
+export interface AutoDriver {
+    readonly running: boolean;
+    readonly state: AutoState;
+    start(): void;
+    stop(): void;
+    setOptions(o: Partial<AutoOptions>): void;
+}
 
 const TICK_MS = 50;
 const STALE_MS = 800;     // distance plus vieille que ça → arrêt
@@ -45,7 +66,7 @@ const CLEAR_MARGIN = 8;   // cm au-dessus de avoidCm pour considérer la voie li
 const HEADING_EPS = 0.03; // cap considéré comme retrouvé
 const HEADING_MAX = 1.6;  // a tourné vraiment beaucoup (coin, cul-de-sac) → on garde la nouvelle direction
 
-export class Autopilot {
+export class Autopilot implements AutoDriver {
     private timer: ReturnType<typeof setInterval> | null = null;
     private phase: AutoPhase = "blind";
     private until = 0;
@@ -72,7 +93,7 @@ export class Autopilot {
     get running() { return this.timer !== null; }
 
     get state(): AutoState {
-        return { phase: this.phase, avoided: this.avoided, options: { ...this.options } };
+        return { mode: "obstacle", phase: this.phase, avoided: this.avoided, options: { ...this.options } };
     }
 
     start() {

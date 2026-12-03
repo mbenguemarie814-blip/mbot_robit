@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
     robotConnection,
+    type AutoMode,
     type AutoOptions,
     type AutoState,
     type ConnectionMode,
@@ -11,7 +12,7 @@ import {
     type Telemetry,
 } from "@/lib/robot-connection";
 
-export type { AutoOptions, AutoState, ConnectionMode, ConnectionStatus, Notice, RobotCommand, RobotInfo, Telemetry };
+export type { AutoMode, AutoOptions, AutoState, ConnectionMode, ConnectionStatus, Notice, RobotCommand, RobotInfo, Telemetry };
 
 export function useRobot() {
     const [status, setStatus] = useState<ConnectionStatus>(robotConnection.status);
@@ -63,7 +64,7 @@ export function useRobot() {
 
     const rename = useCallback((name: string) => robotConnection.rename(name), []);
 
-    const startAuto = useCallback((o?: Partial<AutoOptions>) => robotConnection.startAuto(o), []);
+    const startAuto = useCallback((o?: Partial<AutoOptions>, mode: AutoMode = "obstacle") => robotConnection.startAuto(o, mode), []);
     const stopAuto = useCallback(() => robotConnection.stopAuto(), []);
     const setAutoOptions = useCallback((o: Partial<AutoOptions>) => robotConnection.setAutoOptions(o), []);
 
@@ -82,6 +83,7 @@ export function useRobot() {
         notice,
         auto,
         canAuto: robot !== null && robotConnection.canAuto,
+        canLine: robot !== null && robotConnection.canLine,
         startAuto,
         stopAuto,
         setAutoOptions,

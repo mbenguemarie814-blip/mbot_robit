@@ -22,6 +22,8 @@ export interface Telemetry {
     light?: number;      // 0-1023
     /** Date.now() de la dernière mesure de distance reçue (fraîcheur, conduite auto). */
     distanceAt?: number;
+    /** Date.now() de la dernière lecture du suiveur de ligne. */
+    lineAt?: number;
 }
 
 export interface RobotInfo {
@@ -36,6 +38,9 @@ export interface RobotInfo {
     nickname?: string;   // nom donné par l'utilisateur, ex. « mbot_robit001 »
 }
 
+/** Capteur à lire en priorité : "distance" (contournement), "line" (suivi de ligne). */
+export type PollFocus = "all" | "distance" | "line";
+
 export interface RobotDriver {
     readonly info: RobotInfo;
     /** Reçoit les octets venant du robot. */
@@ -46,7 +51,7 @@ export interface RobotDriver {
     /** Arrête les moteurs et les timers. */
     dispose(): Promise<void>;
     /** Optionnel : "distance" = lire l'ultrason le plus souvent possible (conduite auto). */
-    setPollFocus?(focus: "all" | "distance"): void;
+    setPollFocus?(focus: PollFocus): void;
 }
 
 // ─── Helpers partagés ───────────────────────────────────────────────────────

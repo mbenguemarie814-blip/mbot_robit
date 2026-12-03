@@ -11,7 +11,7 @@
 // avancer = M1 négatif, M2 positif). Ultrason port 3, suiveur de ligne port 2.
 
 import {
-    type RobotCommand, type RobotDriver, type RobotInfo, type Telemetry,
+    type PollFocus, type RobotCommand, type RobotDriver, type RobotInfo, type Telemetry,
     clamp, dirToWheels, hexToRgb, mixJoystick,
 } from "../types";
 
@@ -102,7 +102,7 @@ export class MakeblockDriver implements RobotDriver {
     private lastDrive = "";
     private danceToken = 0;
     private polling = false;
-    private focus: "all" | "distance" = "all";
+    private focus: PollFocus = "all";
     private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(write: (d: Uint8Array) => Promise<void>, info: Partial<RobotInfo> = {}) {
@@ -252,28 +252,34 @@ export class MakeblockDriver implements RobotDriver {
         this.parser.onText = onLine;
         this.polling = true;
         let tick = 0;
+        // Chaque mesure est transmise dès qu'elle arrive (moins de retard pour les modes auto)
+        const read = async (device: number, port: number, apply: (v: number) => Telemetry) => {
+            const v = await this.get(device, port);
+            if (typeof v === "number" && this.polling) onTelemetry(apply(v));
+        };
+        const distance = () => read(DEV.ULTRASONIC, PORT.P3, (v) => ({ distance: Math.round(v * 10) / 10 }));
+        const line = () => read(DEV.LINE, PORT.P2, (v) => ({ line: v }));
+        const light = () => read(DEV.LIGHT, PORT.LIGHT_ONBOARD, (v) => ({ light: Math.round(v) }));
+
         const loop = async () => {
             if (!this.polling) return;
-            const t: Telemetry = {};
-            const d = await this.get(DEV.ULTRASONIC, PORT.P3);
-            if (typeof d === "number") t.distance = Math.round(d * 10) / 10;
-            const all = this.focus === "all";
-            if (all && tick % 2 === 0) {
-                const l = await this.get(DEV.LINE, PORT.P2);
-                if (typeof l === "number") t.line = l;
-            }
-            if (all && tick % 5 === 0) {
-                const li = await this.get(DEV.LIGHT, PORT.LIGHT_ONBOARD);
-                if (typeof li === "number") t.light = Math.round(li);
+            const focus = this.focus;
+            if (focus === "line") {
+                // suivi de ligne : la ligne à chaque tour, l'ultrason 1 tour sur 3 (obstacle sur la piste)
+                await line();
+                if (tick % 3 === 0) await distance();
+            } else {
+                await distance();
+                if (focus === "all" && tick % 2 === 0) await line();
+                if (focus === "all" && tick % 5 === 0) await light();
             }
             tick++;
-            if (Object.keys(t).length) onTelemetry(t);
-            if (this.polling) this.pollTimer = setTimeout(loop, all ? 120 : 40);
+            if (this.polling) this.pollTimer = setTimeout(loop, focus === "all" ? 120 : focus === "line" ? 15 : 40);
         };
         void loop();
     }
 
-    setPollFocus(focus: "all" | "distance") { this.focus = focus; }
+    setPollFocus(focus: PollFocus) { this.focus = focus; }
 
     async dispose() {
         this.polling = false;

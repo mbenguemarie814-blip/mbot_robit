@@ -6,10 +6,11 @@
 import { BleTransport, SerialTransport, WebSocketTransport, type Transport } from "./robot/transports";
 import { detectRobot } from "./robot/detect";
 import { getRobotName, robotKey, setRobotName } from "./robot/names";
-import { Autopilot, DEFAULT_AUTO, type AutoOptions, type AutoState } from "./robot/autopilot";
+import { Autopilot, DEFAULT_AUTO, type AutoDriver, type AutoMode, type AutoOptions, type AutoState } from "./robot/autopilot";
+import { LineFollower } from "./robot/linefollow";
 import { wheelsToJoy, type RobotCommand, type RobotDriver, type RobotInfo, type Telemetry } from "./robot/types";
 
-export type { RobotCommand, RobotInfo, Telemetry, AutoOptions, AutoState };
+export type { RobotCommand, RobotInfo, Telemetry, AutoMode, AutoOptions, AutoState };
 export { serializeCommand } from "./robot/drivers/jeunesse";
 
 export type ConnectionMode = "webserial" | "websocket" | "wifi" | "bluetooth";
@@ -41,7 +42,7 @@ export class RobotConnection {
     private _robot: RobotInfo | null = null;
     private _telemetry: Telemetry = {};
     private _notice: Notice | null = null;
-    private autopilot: Autopilot | null = null;
+    private autopilot: AutoDriver | null = null;
     private autoOptions: AutoOptions = { ...DEFAULT_AUTO };
 
     wsUrl = "ws://192.168.4.1:81";
@@ -146,7 +147,12 @@ export class RobotConnection {
             this.setNotice(null);
             driver.start(
                 (t) => {
-                    this._telemetry = { ...this._telemetry, ...t, ...(t.distance !== undefined ? { distanceAt: Date.now() } : {}) };
+                    const now = Date.now();
+                    this._telemetry = {
+                        ...this._telemetry, ...t,
+                        ...(t.distance !== undefined ? { distanceAt: now } : {}),
+                        ...(t.line !== undefined ? { lineAt: now } : {}),
+                    };
                     this.emit({ type: "telemetry", telemetry: this._telemetry });
                 },
                 (line) => this.emit({ type: "data", raw: line }),
@@ -212,25 +218,34 @@ export class RobotConnection {
 
     // ─── Conduite automatique ────────────────────────────────────────────────
 
-    /** Le robot connecté peut-il conduire seul ? (roues + capteur de distance) */
-    get canAuto() {
+    /** Le robot connecté peut-il contourner les obstacles ? (roues + capteur de distance) */
+    get canAuto() { return this.canMode("obstacle"); }
+
+    /** Le robot connecté peut-il suivre une ligne ? (roues + suiveur de ligne) */
+    get canLine() { return this.canMode("line"); }
+
+    private canMode(mode: AutoMode) {
         const caps = this._robot?.caps ?? [];
-        return caps.includes("drive") && caps.includes("distance");
+        return caps.includes("drive") && caps.includes(mode === "line" ? "line" : "distance");
     }
 
-    startAuto(options?: Partial<AutoOptions>) {
+    /** Lance un mode automatique (en arrête un autre s'il tourne). */
+    startAuto(options?: Partial<AutoOptions>, mode: AutoMode = "obstacle") {
         const driver = this.driver;
-        if (!driver || this._status !== "connected" || !this.canAuto) return;
+        if (!driver || this._status !== "connected" || !this.canMode(mode)) return;
         if (options) this.autoOptions = { ...this.autoOptions, ...options };
-        if (this.autopilot?.running) { this.autopilot.setOptions(this.autoOptions); return; }
+        if (this.autopilot?.running) {
+            if (this.autopilot.state.mode === mode) { this.autopilot.setOptions(this.autoOptions); return; }
+            this.stopAutoLoop();
+        }
         this.setNotice(null);
-        this.autopilot = new Autopilot(
-            (l, r) => { const j = wheelsToJoy(l, r); return driver.handle({ cmd: "JOY", x: j.x, y: j.y }); },
-            () => this._telemetry,
-            (state) => this.emit({ type: "auto", auto: state }),
-            this.autoOptions,
-        );
-        driver.setPollFocus?.("distance");
+        const drive = (l: number, r: number) => { const j = wheelsToJoy(l, r); return driver.handle({ cmd: "JOY", x: j.x, y: j.y }); };
+        const telemetry = () => this._telemetry;
+        const onState = (state: AutoState) => this.emit({ type: "auto", auto: state });
+        this.autopilot = mode === "line"
+            ? new LineFollower(drive, telemetry, onState, this.autoOptions)
+            : new Autopilot(drive, telemetry, onState, this.autoOptions);
+        driver.setPollFocus?.(mode === "line" ? "line" : "distance");
         this.autopilot.start();
         this.emit({ type: "auto", auto: this.autopilot.state });
     }

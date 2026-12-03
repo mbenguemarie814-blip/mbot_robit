@@ -6,11 +6,12 @@ import { PageHeader } from "@/components/app/PageHeader";
 import {
   Bot, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Gauge,
   Music, Lightbulb, Power, X, Sparkles, Plus, MoveVertical, MoveHorizontal,
-  Footprints, Disc3, WifiOff, Radar, TriangleAlert, Info,
+  Footprints, Disc3, WifiOff, Radar, TriangleAlert, Info, Route,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useRobot } from "@/hooks/use-robot";
 import type { AutoPhase } from "@/lib/robot/autopilot";
+import { lineSensors } from "@/lib/robot/linefollow";
 import { Link } from "@tanstack/react-router";
 
 
@@ -21,7 +22,7 @@ type WidgetKind =
     | "vbuttons" | "hbuttons"
     | "speed" | "stop"
     | "led" | "dance"
-    | "mode" | "auto";
+    | "mode" | "auto" | "line";
 
 type Widget = { id: string; kind: WidgetKind };
 
@@ -38,6 +39,7 @@ const PALETTE: { kind: WidgetKind; label: string; tint: string }[] = [
   { kind: "dance",    label: "Danser",           tint: "from-primary to-mint" },
   { kind: "mode",     label: "Walk / Roll",      tint: "from-cyan to-coral" },
   { kind: "auto",     label: "Pilote auto",      tint: "from-mint to-primary" },
+  { kind: "line",     label: "Suivre la ligne",  tint: "from-zinc-700 to-zinc-400" },
 ];
 
 function RobotCtl() {
@@ -45,10 +47,11 @@ function RobotCtl() {
     { id: "w1", kind: "joystick" },
     { id: "w2", kind: "speed" },
     { id: "w3", kind: "auto" },
+    { id: "w4", kind: "line" },
   ]);
   const dragKind = useRef<WidgetKind | null>(null);
   const [hover, setHover] = useState(false);
-  const { isConnected, status, robot, telemetry, notice, canAuto, auto, startAuto, stopAuto } = useRobot();
+  const { isConnected, status, robot, telemetry, notice, canAuto, canLine, auto, startAuto, stopAuto } = useRobot();
 
   const add = (kind: WidgetKind) =>
       setWidgets((w) => [...w, { id: crypto.randomUUID(), kind }]);
@@ -77,18 +80,30 @@ function RobotCtl() {
                       📏 {telemetry.distance < 0 ? "—" : `${telemetry.distance} cm`}
                     </span>
                 )}
-                {telemetry.line !== undefined && <span>➖ Ligne : {telemetry.line}</span>}
+                {telemetry.line !== undefined && <span>➖ Ligne : <LineDots value={telemetry.line} /></span>}
                 {telemetry.light !== undefined && <span>💡 {telemetry.light}</span>}
-                {canAuto && (
-                    <button
-                        onClick={() => (auto ? stopAuto() : startAuto())}
-                        className={`ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-white shadow active:scale-95 transition ${
-                            auto ? "bg-coral" : "bg-mint"}`}
-                    >
-                      {auto ? <Power className="size-4" /> : <Radar className="size-4" />}
-                      {auto ? "Arrêter le pilote auto" : "Lancer le pilote auto"}
-                    </button>
-                )}
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {canAuto && (
+                      <button
+                          onClick={() => (auto?.mode === "obstacle" ? stopAuto() : startAuto(undefined, "obstacle"))}
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-white shadow active:scale-95 transition ${
+                              auto?.mode === "obstacle" ? "bg-coral" : "bg-mint"}`}
+                      >
+                        {auto?.mode === "obstacle" ? <Power className="size-4" /> : <Radar className="size-4" />}
+                        {auto?.mode === "obstacle" ? "Arrêter le pilote auto" : "Lancer le pilote auto"}
+                      </button>
+                  )}
+                  {canLine && (
+                      <button
+                          onClick={() => (auto?.mode === "line" ? stopAuto() : startAuto(undefined, "line"))}
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-white shadow active:scale-95 transition ${
+                              auto?.mode === "line" ? "bg-coral" : "bg-zinc-700"}`}
+                      >
+                        {auto?.mode === "line" ? <Power className="size-4" /> : <Route className="size-4" />}
+                        {auto?.mode === "line" ? "Arrêter le suivi" : "Suivre la ligne"}
+                      </button>
+                  )}
+                </div>
               </div>
           )}
 
@@ -267,6 +282,7 @@ function WidgetThumb({ kind }: { kind: WidgetKind }) {
     case "dance": return <Music className="size-6 text-white" />;
     case "mode": return <div className="flex gap-0.5 text-white"><Footprints className="size-4" /><Disc3 className="size-4" /></div>;
     case "auto": return <Radar className="size-6 text-white" />;
+    case "line": return <Route className="size-6 text-white" />;
   }
 }
 
@@ -286,6 +302,7 @@ function WidgetView({ kind }: { kind: WidgetKind }) {
     case "dance":     return <DanceButton />;
     case "mode":      return <WalkRoll />;
     case "auto":      return <AutoDrive />;
+    case "line":      return <LineDrive />;
   }
 }
 
@@ -628,6 +645,12 @@ const PHASES: Record<AutoPhase, { label: string; color: string }> = {
   pass:   { label: "➡️ Passe à côté", color: "text-cyan" },
   return: { label: "↩️ Reprend sa direction", color: "text-primary" },
   rescue: { label: "⛔ Trop près ! Marche arrière", color: "text-coral" },
+  line:     { label: "⬆️ Sur la ligne", color: "text-mint" },
+  left:     { label: "⬅️ Corrige à gauche", color: "text-cyan" },
+  right:    { label: "➡️ Corrige à droite", color: "text-cyan" },
+  search:   { label: "🔍 Cherche la ligne", color: "text-lemon-foreground" },
+  lost:     { label: "❓ Ligne perdue : repose-moi dessus", color: "text-coral" },
+  obstacle: { label: "✋ Obstacle sur la piste : j'attends", color: "text-coral" },
   blind:  { label: "🙈 Capteur muet : arrêt", color: "text-muted-foreground" },
 };
 
@@ -638,8 +661,8 @@ function AutoDrive() {
   if (!isConnected) return <p className="text-xs text-muted-foreground text-center">Connecte un robot pour l'activer.</p>;
   if (!canAuto) return <p className="text-xs text-muted-foreground text-center">Ce robot n'a pas de capteur de distance.</p>;
 
-  const running = auto !== null;
-  const phase = auto ? PHASES[auto.phase] : null;
+  const running = auto?.mode === "obstacle";
+  const phase = running ? PHASES[auto.phase] : null;
   const d = telemetry.distance;
 
   return (
@@ -659,7 +682,7 @@ function AutoDrive() {
         </div>
         <div className="text-xs text-muted-foreground">
           📏 {d === undefined ? "—" : d <= 0 || d >= 400 ? "rien devant" : `${d} cm`}
-          {running && <> · 🧱 {auto.avoided} obstacle{auto.avoided > 1 ? "s" : ""} contourné{auto.avoided > 1 ? "s" : ""}</>}
+          {running && auto && <> · 🧱 {auto.avoided} obstacle{auto.avoided > 1 ? "s" : ""} contourné{auto.avoided > 1 ? "s" : ""}</>}
         </div>
 
         <label className="w-full text-xs">
@@ -678,6 +701,65 @@ function AutoDrive() {
         </label>
         <div className="text-[11px] text-muted-foreground text-center">
           Touche le joystick ou STOP pour reprendre la main.
+        </div>
+      </div>
+  );
+}
+
+// ─── Suivi de ligne ──────────────────────────────────────────────────────────
+
+/** Les 2 capteurs du suiveur de ligne : ⚫ = sur le noir, ⚪ = sur le blanc. */
+function LineDots({ value, big = false }: { value?: number; big?: boolean }) {
+  const s = lineSensors(value);
+  const dot = (black: boolean | undefined, label: string) => (
+      <span title={`${label} : ${black === undefined ? "?" : black ? "sur le noir" : "sur le blanc"}`}
+            className={`inline-block rounded-full border-2 border-zinc-500 align-middle ${big ? "size-10" : "size-3.5"} ${
+                black === undefined ? "bg-muted" : black ? "bg-zinc-900" : "bg-white"}`} />
+  );
+  return <span className={`inline-flex ${big ? "gap-3" : "gap-1"}`}>{dot(s?.[0], "Gauche")}{dot(s?.[1], "Droite")}</span>;
+}
+
+function LineDrive() {
+  const { isConnected, canLine, auto, telemetry, startAuto, stopAuto, setAutoOptions } = useRobot();
+  const [speed, setSpeed] = useState(Math.round((auto?.options.lineSpeed ?? 0.6) * 100));
+
+  if (!isConnected) return <p className="text-xs text-muted-foreground text-center">Connecte un robot pour l'activer.</p>;
+  if (!canLine) return <p className="text-xs text-muted-foreground text-center">Ce robot n'a pas de suiveur de ligne.</p>;
+
+  const running = auto?.mode === "line";
+  const phase = running ? PHASES[auto.phase] : null;
+
+  return (
+      <div className="flex flex-col items-center gap-3 w-full px-2">
+        <LineDots value={telemetry.line} big />
+        <button
+            onClick={() => (running ? stopAuto() : startAuto({ lineSpeed: speed / 100 }, "line"))}
+            className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-display font-bold text-white shadow-lg active:scale-95 transition ${
+                running ? "bg-coral" : "bg-zinc-700"}`}
+        >
+          {running ? <Power className="size-5" /> : <Route className="size-5" />}
+          {running ? "Arrêter" : "Suivre la ligne"}
+        </button>
+        <div className="text-sm font-semibold min-h-5 text-center">
+          {phase ? <span className={phase.color}>{phase.label}</span>
+                 : <span className="text-muted-foreground">Pose le robot sur une ligne noire</span>}
+        </div>
+        <label className="w-full text-xs">
+          <div className="flex justify-between mb-1">
+            <span>Vitesse sur la ligne</span><span className="font-bold">{speed} %</span>
+          </div>
+          <input
+              type="range" min="30" max="100" step="10" value={speed}
+              onChange={(e) => {
+                const v = +e.target.value;
+                setSpeed(v);
+                setAutoOptions({ lineSpeed: v / 100 });
+              }}
+              className="w-full accent-zinc-700"
+          />
+        </label>
+        <div className="text-[11px] text-muted-foreground text-center">
+          Ligne noire d'environ 2 cm sur fond blanc. Si le robot sort dans les virages, baisse la vitesse.
         </div>
       </div>
   );
