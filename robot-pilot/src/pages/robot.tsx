@@ -44,10 +44,11 @@ function RobotCtl() {
   const [widgets, setWidgets] = useState<Widget[]>([
     { id: "w1", kind: "joystick" },
     { id: "w2", kind: "speed" },
+    { id: "w3", kind: "auto" },
   ]);
   const dragKind = useRef<WidgetKind | null>(null);
   const [hover, setHover] = useState(false);
-  const { isConnected, status, robot, telemetry, notice } = useRobot();
+  const { isConnected, status, robot, telemetry, notice, canAuto, auto, startAuto, stopAuto } = useRobot();
 
   const add = (kind: WidgetKind) =>
       setWidgets((w) => [...w, { id: crypto.randomUUID(), kind }]);
@@ -78,6 +79,16 @@ function RobotCtl() {
                 )}
                 {telemetry.line !== undefined && <span>➖ Ligne : {telemetry.line}</span>}
                 {telemetry.light !== undefined && <span>💡 {telemetry.light}</span>}
+                {canAuto && (
+                    <button
+                        onClick={() => (auto ? stopAuto() : startAuto())}
+                        className={`ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-white shadow active:scale-95 transition ${
+                            auto ? "bg-coral" : "bg-mint"}`}
+                    >
+                      {auto ? <Power className="size-4" /> : <Radar className="size-4" />}
+                      {auto ? "Arrêter le pilote auto" : "Lancer le pilote auto"}
+                    </button>
+                )}
               </div>
           )}
 
