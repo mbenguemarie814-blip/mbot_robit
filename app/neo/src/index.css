@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito Variable", "Nunito", ui-rounded, system-ui, sans-serif;
+
+  --color-ink: #1e3a5f;
+  --color-ink-soft: #5b6b82;
+
+  /* Couleurs des tuiles de l'accueil (maquette) */
+  --color-tile-blue: #2f6bec;
+  --color-tile-teal: #0f8a72;
+  --color-tile-green: #1f8a3b;
+  --color-tile-violet: #7c3aed;
+  --color-tile-yellow: #fbbf24;
+  --color-tile-pink: #db2777;
+
+  /* Familles de blocs (mêmes couleurs que Scratch) */
+  --color-blk-events: #ffbf00;
+  --color-blk-control: #ffab19;
+  --color-blk-looks: #9966ff;
+  --color-blk-motion: #4c97ff;
+  --color-blk-sensing: #5cb1d6;
+  --color-blk-operators: #59c059;
+  --color-blk-variables: #ff8c1a;
+  --color-blk-robot: #0fbd8c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: linear-gradient(160deg, #e8f0ff 0%, #f3f6fb 45%, #e3f6ee 100%);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Boutons « gros et doux » pour des mains d'enfant */
+.press {
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.floaty { animation: floaty 3s ease-in-out infinite; }
+
+@keyframes dots {
+  0%, 80%, 100% { opacity: 0.35; }
+  40% { opacity: 1; }
+}
+
+/* Bulle « dire » sur la scène */
+.bubble {
+  position: absolute;
+  transform: translateY(-100%);
+  max-width: 210px;
+  white-space: normal;
+  line-height: 1.25;
+  background: white;
+  border: 2px solid #c9d3e0;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-weight: 700;
+  color: #1e3a5f;
+  pointer-events: none;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-right: 2px solid #c9d3e0;
+  border-bottom: 2px solid #c9d3e0;
+  transform: rotate(45deg);
+}
+
+/* Blocs de code */
+.bubble-right::after {
+  left: auto;
+  right: 14px;
+}
+
+.blk {
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+  border-radius: 8px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.15);
+  user-select: none;
+  touch-action: none;
+}
+.blk-hat {
+  border-top-left-radius: 22px 14px;
+  border-top-right-radius: 22px 14px;
+}
+.blk input,
+.blk select {
+  font: inherit;
+  font-weight: 700;
+  color: #1e3a5f;
+  background: white;
+  border: none;
+  border-radius: 999px;
+  padding: 1px 8px;
+  min-width: 2.2em;
+  outline: none;
+  touch-action: auto;
+}
+.blk select {
+  padding-right: 4px;
+}
+.blk-bool-slot {
+  display: inline-block;
+  min-width: 2.6em;
+  height: 1.4em;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.18);
+  vertical-align: middle;
+}
+.drop-hot {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.4);
+}
