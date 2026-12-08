@@ -14,6 +14,13 @@ export interface Equipe {
     seance: number;
     /** Mode enseignant : voir les corrections, changer de séance. */
     enseignant: boolean;
+    /** Le binôme (page Commencer). */
+    eleve1?: string;
+    eleve2?: string;
+    classe?: "CE2" | "CM1" | "CM2";
+    projet?: "jardin" | "poubelle";
+    /** Badge « Premiers pas » gagné à la fin de Commencer. */
+    premiersPas?: boolean;
 }
 
 const KEY_EQUIPE = "neo:equipe";

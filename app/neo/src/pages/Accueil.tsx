@@ -64,7 +64,7 @@ export function Accueil() {
                 <Neo className="size-16 shrink-0" />
                 <div>
                     <p className="text-xl font-black leading-tight">
-                        {equipe.name ? `Salut, équipe ${equipe.name} !` : "Salut ! Comment s'appelle ton équipe ?"}
+                        {equipe.eleve1 && equipe.eleve2 ? `Salut, ${equipe.eleve1} et ${equipe.eleve2} !` : equipe.name ? `Salut, équipe ${equipe.name} !` : "Salut ! Comment vous appelez-vous ?"}
                     </p>
                     <p className="font-bold text-ink-soft">Séance {s.n} : {s.step === s.title ? s.title : s.step.toLowerCase()}</p>
                 </div>
