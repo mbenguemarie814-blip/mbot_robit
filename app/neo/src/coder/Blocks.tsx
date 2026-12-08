@@ -1,10 +1,11 @@
 // ─── Dessin des blocs (palette et zone de code) ─────────────────────────────
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { Flag, RotateCw } from "lucide-react";
 import type { Block, Project, SpriteDef } from "./model";
 import { messagesOf } from "./model";
 import { CAT_COLOR, DEFS, DIR_OPTIONS, parseLabel, type ArgKind, type BlockDef } from "./catalog";
+import { ARM, C_MIN_W, HAT_BUMP, cPath, hatPath, stackPath, strokeOf } from "./shapes";
 
 export interface EditorApi {
     project: Project;
@@ -22,23 +23,31 @@ export interface EditorApi {
 export const EditorCtx = createContext<EditorApi | null>(null);
 const useEditor = () => useContext(EditorCtx)!;
 
-export function BlockList({ blocks, ghost }: { blocks: Block[]; ghost?: string }) {
+/**
+ * Une pile de blocs. `top` : c'est le début d'un script ; on peut alors coller
+ * des blocs au-dessus (sauf si elle commence par un chapeau).
+ */
+export function BlockList({ blocks, ghost, top = false }: { blocks: Block[]; ghost?: boolean; top?: boolean }) {
+    const ed = useEditor();
+    const first = blocks[0];
+    const canBefore = top && !ed.palette && first && DEFS[first.op]?.shape !== "hat";
+    const ghostBefore = canBefore && ed.hot === `before:${first.id}`;
     return (
-        <div className="flex flex-col items-start">
-            {ghost && <div className="drop-ghost" data-drop={ghost} />}
-            {blocks.map((b) => <BlockView key={b.id} block={b} />)}
+        <div className="flex flex-col items-start" {...(canBefore ? { "data-snap": `before:${first.id}` } : {})}>
+            {(ghost || ghostBefore) && <div className="drop-ghost" />}
+            {blocks.map((b, i) => <BlockView key={b.id} block={b} last={i === blocks.length - 1} />)}
         </div>
     );
 }
 
-export function BlockView({ block }: { block: Block }) {
+export function BlockView({ block, last = true }: { block: Block; last?: boolean }) {
     const ed = useEditor();
     const def = DEFS[block.op];
-    if (!def) return <div className="blk bg-slate-400 px-3 py-1.5">bloc inconnu : {block.op}</div>;
+    if (!def) return <div className="blk blk-r bg-slate-400 px-3 py-1.5">bloc inconnu : {block.op}</div>;
     const color = CAT_COLOR[def.cat];
     const faded = ed.dragging.has(block.id) ? "opacity-40" : "";
-    const drop = (key: string) => (ed.palette ? {} : { "data-drop": key });
-    const hot = (key: string) => (!ed.palette && ed.hot === key ? "shape-hot" : "");
+    // Point d'accroche (voir useBlockDrag) ; data-tail : rien ne suit ce point
+    const snap = (key: string, tail: boolean) => (ed.palette ? {} : { "data-snap": key, "data-tail": tail ? "1" : "0" });
     const ghostAfter = !ed.palette && ed.hot === `after:${block.id}`;
 
     const onDown = (e: React.PointerEvent) => {
@@ -52,7 +61,8 @@ export function BlockView({ block }: { block: Block }) {
         return (
             <span
                 onPointerDown={onDown}
-                className={`blk inline-flex items-center gap-1 py-1 ${isBool ? "px-4" : "px-2.5 rounded-full"} ${faded} cursor-grab align-middle`}
+                data-bid={block.id}
+                className={`blk blk-r inline-flex items-center gap-1 py-1 ${isBool ? "px-4" : "px-2.5 rounded-full"} ${faded} cursor-grab align-middle`}
                 style={{
                     background: color,
                     clipPath: isBool ? "polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%)" : undefined,
@@ -66,51 +76,118 @@ export function BlockView({ block }: { block: Block }) {
 
     if (def.shape === "c" || def.shape === "c2") {
         return (
-            <div className={`flex flex-col ${faded}`} onPointerDown={onDown}>
-                <div {...drop(`inside:${block.id}:body`)} className={`blk shape-c-top rounded-b-none flex flex-nowrap items-center gap-1.5 px-3 py-1.5 cursor-grab ${hot(`inside:${block.id}:body`)}`} style={{ background: color }}>
-                    <Label block={block} def={def} />
-                </div>
-                <div className="flex">
-                    <div className="w-3.5 shrink-0" style={{ background: color }} />
-                    <div className="min-h-8 min-w-24"><BlockList blocks={block.body ?? []} ghost={!ed.palette && ed.hot === `inside:${block.id}:body` ? ed.hot : undefined} /></div>
-                </div>
-                {def.shape === "c2" && (
-                    <>
-                        <div {...drop(`inside:${block.id}:body2`)} className={`blk shape-c-mid rounded-none px-3 py-1 cursor-grab ${hot(`inside:${block.id}:body2`)}`} style={{ background: color }}>
-                            {def.label2}
-                        </div>
-                        <div className="flex">
-                            <div className="w-3.5 shrink-0" style={{ background: color }} />
-                            <div className="min-h-8 min-w-24"><BlockList blocks={block.body2 ?? []} ghost={!ed.palette && ed.hot === `inside:${block.id}:body2` ? ed.hot : undefined} /></div>
-                        </div>
-                    </>
-                )}
-                <div
-                    {...(def.capBottom ? {} : drop(`after:${block.id}`))}
-                    className={`blk rounded-t-none h-5 w-32 flex items-center justify-end pr-2 ${def.capBottom ? "shape-c-bottom-cap" : "shape-c-bottom"} ${hot(`after:${block.id}`)}`}
-                    style={{ background: color }}
-                >
-                    {def.capBottom && <RotateCw className="size-3.5" />}
-                </div>
-                {ghostAfter && <div className="drop-ghost" data-drop={`after:${block.id}`} />}
-            </div>
+            <>
+                <CBlock block={block} def={def} color={color} faded={faded} onDown={onDown}
+                    afterSnap={def.capBottom ? {} : snap(`after:${block.id}`, last)}
+                    bodySnap={snap(`inside:${block.id}:body`, !block.body?.length)}
+                    body2Snap={snap(`inside:${block.id}:body2`, !block.body2?.length)}
+                    ghost1={!ed.palette && ed.hot === `inside:${block.id}:body`}
+                    ghost2={!ed.palette && ed.hot === `inside:${block.id}:body2`}
+                />
+                {ghostAfter && <div className="drop-ghost" />}
+            </>
         );
     }
 
-    const isHat = def.shape === "hat";
-    const shape = isHat ? "shape-hat" : def.shape === "cap" ? "shape-cap" : "shape-stack";
     return (
         <>
-            <div
-                onPointerDown={onDown}
-                {...(def.shape === "cap" ? {} : drop(`after:${block.id}`))}
-                className={`blk ${shape} ${isHat ? "blk-hat pt-3 pb-2 min-w-36" : "py-1.5 min-w-16"} flex flex-nowrap items-center gap-1.5 px-3 cursor-grab ${faded} ${hot(`after:${block.id}`)}`}
-                style={{ background: color }}
-            >
+            <StackBlock block={block} def={def} color={color} faded={faded} onDown={onDown}
+                afterSnap={def.shape === "cap" ? {} : snap(`after:${block.id}`, last)} />
+            {ghostAfter && <div className="drop-ghost" />}
+        </>
+    );
+}
+
+// ─── Forme SVG d'une seule pièce, mesurée sur le contenu ────────────────────
+
+/** Relit la taille du bloc à chaque changement (texte tapé, blocs ajoutés dans un C…). */
+function useMeasure<T>(ref: React.RefObject<HTMLElement | null>, read: (el: HTMLElement) => T): T | null {
+    const [v, setV] = useState<T | null>(null);
+    const readRef = useRef(read);
+    readRef.current = read;
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const update = () => setV((prev) => {
+            const next = readRef.current(el);
+            return prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
+        });
+        update();
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+        for (const c of el.children) ro.observe(c);
+        return () => ro.disconnect();
+    }, [ref]);
+    return v;
+}
+
+function Shape({ d, color }: { d: string; color: string }) {
+    return (
+        <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" aria-hidden>
+            <path d={d} fill={color} stroke={strokeOf(color)} strokeWidth={1} strokeLinejoin="round" />
+        </svg>
+    );
+}
+
+type SnapAttrs = { "data-snap"?: string; "data-tail"?: string };
+
+function StackBlock({ block, def, color, faded, onDown, afterSnap }: {
+    block: Block; def: BlockDef; color: string; faded: string; onDown: (e: React.PointerEvent) => void; afterSnap: SnapAttrs;
+}) {
+    const ref = useRef<HTMLDivElement>(null);
+    const size = useMeasure(ref, (el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
+    const isHat = def.shape === "hat";
+    const d = size ? (isHat ? hatPath(size.w, size.h) : stackPath(size.w, size.h, { bottom: def.shape !== "cap" })) : "";
+    return (
+        <div
+            ref={ref}
+            onPointerDown={onDown}
+            data-bid={block.id}
+            {...afterSnap}
+            className={`blk relative flex flex-nowrap items-center px-3 cursor-grab ${isHat ? "min-h-12 min-w-[100px]" : "min-h-9 min-w-14"} ${faded}`}
+            style={isHat ? { paddingTop: HAT_BUMP } : undefined}
+        >
+            <Shape d={d} color={color} />
+            <span className="relative flex flex-nowrap items-center gap-1.5"><Label block={block} def={def} /></span>
+        </div>
+    );
+}
+
+function CBlock({ block, def, color, faded, onDown, afterSnap, bodySnap, body2Snap, ghost1, ghost2 }: {
+    block: Block; def: BlockDef; color: string; faded: string; onDown: (e: React.PointerEvent) => void;
+    afterSnap: SnapAttrs; bodySnap: SnapAttrs; body2Snap: SnapAttrs; ghost1: boolean; ghost2: boolean;
+}) {
+    const ref = useRef<HTMLDivElement>(null);
+    // Les barres pleines (haut, « sinon », bas) et leur position ; entre elles, les bouches
+    const m = useMeasure(ref, (el) => {
+        const bars = [...el.querySelectorAll<HTMLElement>(":scope > [data-bar]")].map((b) => ({ y: b.offsetTop, h: b.offsetHeight }));
+        const top = el.querySelector<HTMLElement>(":scope > [data-bar='top']");
+        return { w: Math.max(C_MIN_W, top?.offsetWidth ?? C_MIN_W), bars };
+    });
+    const w = m?.w ?? C_MIN_W;
+    const d = m && m.bars.length >= 2 ? cPath(w, m.bars, { bottom: !def.capBottom }) : "";
+    const mouth = (list: Block[] | undefined, attrs: SnapAttrs, ghost: boolean) => (
+        <div className="relative" style={{ paddingLeft: ARM }}>
+            <div className="min-h-6 min-w-24" {...attrs}><BlockList blocks={list ?? []} ghost={ghost} /></div>
+        </div>
+    );
+    return (
+        <div ref={ref} className={`blk relative flex flex-col items-start cursor-grab ${faded}`} onPointerDown={onDown} data-bid={block.id}>
+            <Shape d={d} color={color} />
+            <div data-bar="top" className="relative flex min-h-[34px] flex-nowrap items-center gap-1.5 px-3" style={{ minWidth: C_MIN_W }}>
                 <Label block={block} def={def} />
             </div>
-            {ghostAfter && <div className="drop-ghost" data-drop={`after:${block.id}`} />}
-        </>
+            {mouth(block.body, bodySnap, ghost1)}
+            {def.shape === "c2" && (
+                <>
+                    <div data-bar="else" className="relative flex min-h-7 items-center px-3" style={{ width: w }}>{def.label2}</div>
+                    {mouth(block.body2, body2Snap, ghost2)}
+                </>
+            )}
+            <div data-bar="bottom" {...afterSnap} className="relative flex h-6 items-center justify-end pr-2" style={{ width: w }}>
+                {def.capBottom && <RotateCw className="size-3.5" />}
+            </div>
+        </div>
     );
 }
 
@@ -130,7 +207,7 @@ function ArgSlot({ block, arg, kind, def }: { block: Block; arg: string; kind: A
     const ed = useEditor();
     const value = block.args[arg] ?? def.defaults?.[arg] ?? "";
     const slotKey = `slot:${block.id}:${arg}:${kind === "bool" ? "bool" : "value"}`;
-    const dropAttr = ed.palette ? {} : { "data-drop": slotKey };
+    const dropAttr = ed.palette ? {} : { "data-snap": slotKey };
     const hot = !ed.palette && ed.hot === slotKey ? "drop-hot" : "";
 
     if (typeof value !== "string") return <BlockView block={value} />;

@@ -1,42 +1,64 @@
 // ─── Glisser-déposer des blocs (souris, doigt, stylet) ──────────────────────
 // On n'utilise pas le glisser-déposer HTML : il ne marche pas au doigt sur
-// tablette. Chaque zone où l'on peut lâcher un bloc porte un attribut
-// data-drop :
-//   after:<id>                → sous ce bloc
-//   inside:<id>:body|body2    → dans la bouche d'un bloc C
+// tablette.
+//
+// Comme dans Scratch, c'est la position du BLOC qu'on tient (et pas celle du
+// doigt) qui décide où il se colle : au début du glissement on relève tous les
+// points d'accroche (attribut data-snap), puis on aimante le bloc au plus proche.
+//   after:<id>                  → sous ce bloc
+//   inside:<id>:body|body2      → dans la bouche d'un bloc C
+//   before:<id>                 → au-dessus de la pile qui commence par ce bloc
 //   slot:<id>:<case>:bool|value → dans une case (blocs ronds / pointus)
-//   workspace                 → nouveau script
-//   palette                   → poubelle (supprimer)
+// Sans point d'accroche proche, le bloc reste là où on le lâche (nouveau
+// script) ; lâché sur la palette (data-drop="palette"), il est supprimé.
 
 import { useCallback, useRef, useState } from "react";
 import { DEFS, isValueShape } from "./catalog";
-import { cloneWithNewIds, collectIds, locate, type Block } from "./model";
+import { cloneWithNewIds, collectIds, locate, type Block, type Script } from "./model";
 
 export type DragSource = { kind: "new"; block: Block } | { kind: "move"; id: string };
 
 export interface DropResult {
     source: DragSource;
+    /** after:… inside:… before:… slot:… workspace ou palette */
     target: string;
+    /** Coin haut-gauche du bloc lâché, en coordonnées de la zone du programme. */
+    pos?: { x: number; y: number };
 }
+
+/** Distance (en pixels écran) en dessous de laquelle le bloc s'aimante. */
+const SNAP = 40;
+
+interface Snap { key: string; kind: string; x: number; y: number }
 
 interface DragState {
     source: DragSource;
-    preview: Block;
+    /** Le bloc et tout ce qui le suit dans sa pile. */
+    chain: Block[];
     ids: Set<string>;
     value: boolean;
     bool: boolean;
     hat: boolean;
+    /** La pile se termine par un bloc sans suite (répéter indéfiniment, stop). */
+    capEnd: boolean;
+    /** Décalage doigt → coin haut-gauche du bloc, et hauteur de la pile (pixels écran). */
+    ox: number;
+    oy: number;
+    h: number;
     x: number;
     y: number;
     sx: number;
     sy: number;
     started: boolean;
+    snaps: Snap[];
 }
 
 export function useBlockDrag(opts: {
     findBlock: (id: string) => Block | null;
     /** Tout ce qui suit le bloc dans sa pile part avec lui. */
     chainOf: (id: string) => Block[];
+    /** La zone du programme (pour placer les scripts) et son zoom. */
+    canvas: () => { el: HTMLElement | null; zoom: number };
     onDrop: (r: DropResult) => void;
     onTap: (source: DragSource) => void;
 }) {
@@ -47,22 +69,48 @@ export function useBlockDrag(opts: {
     const optsRef = useRef(opts);
     optsRef.current = opts;
 
-    const pickTarget = (d: DragState, x: number, y: number): string | null => {
-        for (const el of document.elementsFromPoint(x, y)) {
-            const key = (el as HTMLElement).dataset?.drop;
-            if (!key) continue;
-            if (key === "palette") return d.source.kind === "move" ? key : null;
-            if (key === "workspace") return key;
+    /** Relève les points d'accroche permis pour ce qu'on tient. */
+    const collectSnaps = (d: DragState): Snap[] => {
+        const root = optsRef.current.canvas().el;
+        if (!root) return [];
+        const out: Snap[] = [];
+        root.querySelectorAll<HTMLElement>("[data-snap]").forEach((el) => {
+            const key = el.dataset.snap!;
             const [kind, id, , slotType] = key.split(":");
-            if (d.ids.has(id)) continue;
+            if (d.ids.has(id)) return;
+            const tail = el.dataset.tail === "1";
             if (d.value) {
-                if (kind !== "slot") continue;
-                if (slotType === "bool" && !d.bool) continue;
-                return key;
+                if (kind !== "slot") return;
+                if (slotType === "bool" && !d.bool) return;
+            } else {
+                if (kind === "slot") return;
+                if (d.hat && kind !== "before") return; // rien au-dessus d'un chapeau
+                if (d.capEnd && (kind === "before" || !tail)) return; // rien après « répéter indéfiniment »
             }
-            if (kind === "slot") continue;
-            if (d.hat) continue; // un chapeau commence toujours un nouveau script
-            return key;
+            const r = el.getBoundingClientRect();
+            if (kind === "after") out.push({ key, kind, x: r.left, y: r.bottom });
+            else if (kind === "slot") out.push({ key, kind, x: r.left, y: r.top + r.height / 2 });
+            else out.push({ key, kind, x: r.left, y: r.top }); // inside, before
+        });
+        return out;
+    };
+
+    const nearest = (d: DragState): string | null => {
+        const left = d.x - d.ox, top = d.y - d.oy;
+        let best: string | null = null, bestD = SNAP;
+        for (const s of d.snaps) {
+            // Point du bloc tenu qui doit rejoindre ce point d'accroche
+            const py = s.kind === "before" ? top + d.h : s.kind === "slot" ? top + d.h / 2 : top;
+            const dist = Math.hypot(left - s.x, py - s.y);
+            if (dist < bestD) { bestD = dist; best = s.key; }
+        }
+        return best;
+    };
+
+    const overKey = (x: number, y: number): "palette" | "workspace" | null => {
+        for (const el of document.elementsFromPoint(x, y)) {
+            const k = (el as HTMLElement).dataset?.drop;
+            if (k === "palette" || k === "workspace") return k;
         }
         return null;
     };
@@ -73,16 +121,33 @@ export function useBlockDrag(opts: {
         const block = source.kind === "new" ? source.block : o.findBlock(source.id);
         if (!block) return;
         const def = DEFS[block.op];
-        const chain = source.kind === "move" && !isValueShape(def.shape) ? o.chainOf(source.id) : [block];
+        const value = isValueShape(def.shape);
+        const chain = source.kind === "move" && !value ? o.chainOf(source.id) : [block];
+        const last = DEFS[chain.at(-1)!.op];
+        const { zoom } = o.canvas();
+
+        // Où le doigt a attrapé le bloc, et hauteur de la pile
+        const el = e.currentTarget as HTMLElement;
+        const r = el.getBoundingClientRect();
+        let ox = e.clientX - r.left, oy = e.clientY - r.top, h = r.height;
+        if (source.kind === "new") { ox *= zoom; oy *= zoom; h *= zoom; } // la palette n'est pas zoomée
+        else if (chain.length > 1) {
+            const lastEl = o.canvas().el?.querySelector<HTMLElement>(`[data-bid="${chain.at(-1)!.id}"]`);
+            if (lastEl) h = lastEl.getBoundingClientRect().bottom - r.top;
+        }
+
         const d: DragState = {
             source,
-            preview: block,
+            chain,
             ids: source.kind === "move" ? collectIds(chain) : new Set(),
-            value: isValueShape(def.shape),
+            value,
             bool: def.shape === "boolean",
             hat: def.shape === "hat",
+            capEnd: last.shape === "cap" || !!last.capBottom,
+            ox, oy, h,
             x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY,
             started: false,
+            snaps: [],
         };
         ref.current = d;
 
@@ -90,10 +155,15 @@ export function useBlockDrag(opts: {
             const cur = ref.current;
             if (!cur) return;
             cur.x = ev.clientX; cur.y = ev.clientY;
-            if (!cur.started && Math.hypot(cur.x - cur.sx, cur.y - cur.sy) > 6) cur.started = true;
+            if (!cur.started && Math.hypot(cur.x - cur.sx, cur.y - cur.sy) > 6) {
+                cur.started = true;
+                cur.snaps = collectSnaps(cur);
+            }
             if (cur.started) {
                 ev.preventDefault();
-                const t = pickTarget(cur, cur.x, cur.y);
+                const over = overKey(cur.x, cur.y);
+                const t = over === "palette" ? (cur.source.kind === "move" ? "palette" : null)
+                    : over === "workspace" ? (nearest(cur) ?? "workspace") : null;
                 if (t !== hotRef.current) { hotRef.current = t; setHot(t); }
                 setDrag({ ...cur });
             }
@@ -109,8 +179,19 @@ export function useBlockDrag(opts: {
             setHot(null);
             setDrag(null);
             if (!cur) return;
-            if (!cur.started) optsRef.current.onTap(cur.source);
-            else if (target) optsRef.current.onDrop({ source: cur.source, target });
+            if (!cur.started) { optsRef.current.onTap(cur.source); return; }
+            if (!target) return;
+            // Coin haut-gauche du bloc, ramené dans la zone du programme (zoom compris)
+            const c = optsRef.current.canvas();
+            let pos: { x: number; y: number } | undefined;
+            if (c.el) {
+                const cr = c.el.getBoundingClientRect();
+                pos = {
+                    x: Math.max(0, Math.round((cur.x - cur.ox - cr.left) / c.zoom)),
+                    y: Math.max(0, Math.round((cur.y - cur.oy - cr.top) / c.zoom)),
+                };
+            }
+            optsRef.current.onDrop({ source: cur.source, target, pos });
         };
         window.addEventListener("pointermove", move, { passive: false });
         window.addEventListener("pointerup", up);
@@ -121,7 +202,7 @@ export function useBlockDrag(opts: {
 }
 
 /** Applique un dépôt sur une copie des scripts du sprite. */
-export function applyDrop(scripts: { id: string; blocks: Block[] }[], r: DropResult, newScriptId: () => string): void {
+export function applyDrop(scripts: Script[], r: DropResult, newScriptId: () => string): void {
     // 1. Ce qu'on déplace
     let chain: Block[];
     if (r.source.kind === "new") {
@@ -138,14 +219,20 @@ export function applyDrop(scripts: { id: string; blocks: Block[] }[], r: DropRes
     }
     if (r.target === "palette") return; // supprimé
 
+    const alone = () => scripts.push({ id: newScriptId(), blocks: chain, ...(r.pos ?? {}) });
+
     // 2. Où on le pose
-    if (r.target === "workspace") {
-        scripts.push({ id: newScriptId(), blocks: chain });
+    if (r.target === "workspace") { alone(); return; }
+    const [kind, id, where] = r.target.split(":");
+    if (kind === "before") {
+        const script = scripts.find((s) => s.blocks[0]?.id === id);
+        if (!script) { alone(); return; }
+        script.blocks.unshift(...chain);
+        if (r.pos) { script.x = r.pos.x; script.y = r.pos.y; }
         return;
     }
-    const [kind, id, where] = r.target.split(":");
     const loc = locate(scripts, id);
-    if (!loc) { scripts.push({ id: newScriptId(), blocks: chain }); return; }
+    if (!loc) { alone(); return; }
     const target = loc.kind === "stack" ? loc.list[loc.index] : (loc.parent.args[loc.arg] as Block);
     if (kind === "after" && loc.kind === "stack") {
         loc.list.splice(loc.index + 1, 0, ...chain);
@@ -154,5 +241,7 @@ export function applyDrop(scripts: { id: string; blocks: Block[] }[], r: DropRes
         target[key] = [...chain, ...(target[key] ?? [])];
     } else if (kind === "slot") {
         target.args[where] = chain[0];
+    } else {
+        alone();
     }
 }

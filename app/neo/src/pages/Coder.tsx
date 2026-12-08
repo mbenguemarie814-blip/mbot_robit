@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCheck, Check, Flag, Plus, Save, Square, Trash2, X } from "lucide-react";
 import { BackButton, RotateHint } from "@/components/ui";
-import { BlockView, EditorCtx, type EditorApi } from "@/coder/Blocks";
-import { ALL_DEFS, CATEGORIES, argKinds, isValueShape, type BlockDef, type Category } from "@/coder/catalog";
-import { cleanScripts, cloneWithNewIds, collectIds, findBlock, locate, uid, type Block, type Costume, type Project, type SpriteDef } from "@/coder/model";
+import { BlockList, BlockView, EditorCtx, type EditorApi } from "@/coder/Blocks";
+import { ALL_DEFS, CATEGORIES, DEFS, argKinds, isValueShape, type BlockDef, type Category } from "@/coder/catalog";
+import { cleanScripts, cloneWithNewIds, collectIds, findBlock, locate, placeScripts, uid, type Block, type Costume, type Project, type Script, type SpriteDef } from "@/coder/model";
 import { Runtime } from "@/coder/runtime";
 import { Stage } from "@/coder/Stage";
 import { applyDrop, useBlockDrag, type DragSource } from "@/coder/useBlockDrag";
@@ -56,19 +56,28 @@ function Editor({ initial }: { initial: Project }) {
     }, [flash]);
 
     const sprite = project.sprites.find((s) => s.name === spriteName) ?? project.sprites[0];
+    const places = placeScripts(sprite.scripts, shapeOf);
+    const canvasSize = {
+        w: Math.max(0, ...places.map((p) => p.x)) + 520,
+        h: Math.max(0, ...places.map((p) => p.y + p.h)) + 260,
+    };
 
     const edit = (fn: (p: Project, s: SpriteDef) => void) => {
         setProject((p) => {
             const c = structuredClone(p);
             const s = c.sprites.find((x) => x.name === sprite.name) ?? c.sprites[0];
+            freezePositions(s.scripts); // avant : les scripts ne doivent pas bouger
             fn(c, s);
             s.scripts = cleanScripts(s.scripts);
+            freezePositions(s.scripts); // après : un nouveau script se range sous les autres
             if (c.status === "nouveau") c.status = "en cours";
             return c;
         });
     };
 
+    const canvasRef = useRef<HTMLDivElement>(null);
     const dnd = useBlockDrag({
+        canvas: () => ({ el: canvasRef.current, zoom }),
         findBlock: (bid) => findBlock(sprite.scripts, bid),
         chainOf: (bid) => {
             const loc = locate(sprite.scripts, bid);
@@ -242,18 +251,24 @@ function Editor({ initial }: { initial: Project }) {
                         style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                     >
                         {sprite.scripts.length === 0 && (
-                            <div data-drop="workspace" className="grid h-full min-h-60 place-items-center text-center text-sm font-bold text-slate-400">
-                                <p data-drop="workspace">
+                            <div className="pointer-events-none absolute inset-0 grid place-items-center p-4 text-center text-sm font-bold text-slate-400">
+                                <p>
                                     Glisse des blocs ici pour programmer <b className="text-slate-600">{sprite.name}</b>.<br />
                                     Commence par un bloc jaune « quand … ».<br />
                                     <span className="font-semibold">(Sur tablette, touche un bloc pour l'ajouter.)</span>
                                 </p>
                             </div>
                         )}
-                        <div data-drop="workspace" className="flex flex-1 flex-col items-start gap-6" style={{ zoom }}>
-                            {sprite.scripts.map((s) => (
-                                <div key={s.id} className="flex flex-col items-start drop-shadow-sm">
-                                    {s.blocks.map((b) => <BlockView key={b.id} block={b} />)}
+                        {/* Surface libre : chaque script reste là où on l'a posé */}
+                        <div
+                            ref={canvasRef}
+                            data-drop="workspace"
+                            className="relative shrink-0"
+                            style={{ zoom, width: canvasSize.w, height: canvasSize.h, minWidth: `${100 / zoom}%`, minHeight: `${100 / zoom}%` }}
+                        >
+                            {sprite.scripts.map((s, i) => (
+                                <div key={s.id} className="absolute drop-shadow-sm" style={{ left: places[i].x, top: places[i].y }}>
+                                    <BlockList blocks={s.blocks} top />
                                 </div>
                             ))}
                         </div>
@@ -267,10 +282,12 @@ function Editor({ initial }: { initial: Project }) {
 
             {/* Le bloc qui suit le doigt */}
             {dnd.drag?.started && (
-                <div className="pointer-events-none fixed z-50 opacity-90" style={{ left: dnd.drag.x - 20, top: dnd.drag.y - 14 }}>
-                    <EditorCtx.Provider value={{ ...api, palette: true, dragging: new Set(), hot: null }}>
-                        <BlockView block={dnd.drag.preview} />
-                    </EditorCtx.Provider>
+                <div className="pointer-events-none fixed z-50 opacity-90" style={{ left: dnd.drag.x - dnd.drag.ox, top: dnd.drag.y - dnd.drag.oy }}>
+                    <div className="drop-shadow-lg" style={{ zoom }}>
+                        <EditorCtx.Provider value={{ ...api, palette: true, dragging: new Set(), hot: null }}>
+                            {dnd.drag.value ? <BlockView block={dnd.drag.chain[0]} /> : <BlockList blocks={dnd.drag.chain} />}
+                        </EditorCtx.Provider>
+                    </div>
                 </div>
             )}
 
@@ -281,6 +298,14 @@ function Editor({ initial }: { initial: Project }) {
             {library && <SpriteLibrary onPick={addSprite} onClose={() => setLibrary(false)} />}
         </EditorCtx.Provider>
     );
+}
+
+const shapeOf = (op: string) => DEFS[op]?.shape;
+
+/** Donne une position fixe aux scripts qui n'en ont pas encore (projets anciens, kits). */
+function freezePositions(scripts: Script[]) {
+    const pl = placeScripts(scripts, shapeOf);
+    scripts.forEach((sc, i) => { if (sc.x === undefined || sc.y === undefined) { sc.x = pl[i].x; sc.y = pl[i].y; } });
 }
 
 // ─── Palette ────────────────────────────────────────────────────────────────

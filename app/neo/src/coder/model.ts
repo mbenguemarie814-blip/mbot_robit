@@ -19,6 +19,9 @@ export interface Block {
 export interface Script {
     id: string;
     blocks: Block[];
+    /** Position dans la zone du programme (absente : rangé automatiquement). */
+    x?: number;
+    y?: number;
 }
 
 export interface Costume {
@@ -153,6 +156,36 @@ export function cloneWithNewIds(b: Block): Block {
         ...(b.body ? { body: b.body.map(cloneWithNewIds) } : {}),
         ...(b.body2 ? { body2: b.body2.map(cloneWithNewIds) } : {}),
     };
+}
+
+// ─── Place des scripts dans la zone du programme ───────────────────────────
+
+/** Hauteur approximative d'une pile (pour ranger les scripts sans position). */
+export function estimateHeight(blocks: Block[], shapeOf: (op: string) => string | undefined): number {
+    let h = 0;
+    for (const b of blocks) {
+        const shape = shapeOf(b.op);
+        if (shape === "hat") h += 50;
+        else if (shape === "c" || shape === "c2") {
+            h += 38 + Math.max(32, estimateHeight(b.body ?? [], shapeOf)) + 20;
+            if (shape === "c2") h += 28 + Math.max(32, estimateHeight(b.body2 ?? [], shapeOf));
+        } else h += 36;
+    }
+    return h;
+}
+
+/** Position de chaque script : la sienne, ou rangé sous les autres. */
+export function placeScripts(scripts: Script[], shapeOf: (op: string) => string | undefined): { x: number; y: number; h: number }[] {
+    const GAP = 28;
+    let next = 16;
+    for (const s of scripts) if (s.y !== undefined) next = Math.max(next, s.y + estimateHeight(s.blocks, shapeOf) + GAP);
+    return scripts.map((s) => {
+        const h = estimateHeight(s.blocks, shapeOf);
+        if (s.x !== undefined && s.y !== undefined) return { x: s.x, y: s.y, h };
+        const p = { x: 16, y: next, h };
+        next += h + GAP;
+        return p;
+    });
 }
 
 /** Enlève les scripts vides. */
