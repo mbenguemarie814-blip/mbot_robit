@@ -1,5 +1,6 @@
 // ─── Navigation très simple par « # » dans l'adresse ─────────────────────────
 // #/            accueil
+// #/coder       éditeur sur le dernier projet ouvert (ou celui de la séance)
 // #/coder/<id>  éditeur de code sur un projet
 // Le bouton « retour » du navigateur et du téléphone marche tout seul.
 
@@ -10,7 +11,7 @@ export type Route =
     | { page: "commencer" }
     | { page: "connecter" }
     | { page: "controler" }
-    | { page: "coder"; id: string }
+    | { page: "coder"; id?: string }
     | { page: "apprendre" }
     | { page: "projets" }
     | { page: "profil" };
@@ -21,7 +22,7 @@ function parse(hash: string): Route {
         case "commencer": return { page: "commencer" };
         case "connecter": return { page: "connecter" };
         case "controler": return { page: "controler" };
-        case "coder": return parts[1] ? { page: "coder", id: parts[1] } : { page: "projets" };
+        case "coder": return { page: "coder", id: parts[1] };
         case "apprendre": return { page: "apprendre" };
         case "projets": return { page: "projets" };
         case "profil": return { page: "profil" };
@@ -31,12 +32,18 @@ function parse(hash: string): Route {
 
 export function href(route: Route): string {
     if (route.page === "accueil") return "#/";
-    if (route.page === "coder") return `#/coder/${encodeURIComponent(route.id)}`;
+    if (route.page === "coder") return route.id ? `#/coder/${encodeURIComponent(route.id)}` : "#/coder";
     return `#/${route.page}`;
 }
 
 export function go(route: Route) {
     window.location.hash = href(route);
+}
+
+/** Change l'adresse sans ajouter d'étape dans l'historique (le bouton retour saute par-dessus). */
+export function replace(route: Route) {
+    window.history.replaceState(null, "", href(route));
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
 export function back() {

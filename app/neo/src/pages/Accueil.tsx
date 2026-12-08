@@ -95,7 +95,7 @@ export function Accueil() {
                     </div>
                     <Neo className="absolute -bottom-1 -right-1 size-20 sm:size-24" />
                 </Tile>
-                <Tile to={{ page: "projets" }} title="Coder" bg="bg-tile-violet">
+                <Tile to={{ page: "coder" }} title="Coder" bg="bg-tile-violet">
                     <div className="absolute bottom-7 left-4 right-12 space-y-1.5 rounded-2xl bg-white p-3 shadow-lg">
                         {["w-4/5 bg-yellow-400", "w-full bg-orange-400", "w-3/4 bg-blue-500", "w-4/5 bg-fuchsia-500", "w-3/5 bg-green-500"].map((c) => <div key={c} className={`h-2.5 rounded-full ${c}`} />)}
                     </div>

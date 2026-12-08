@@ -6,6 +6,7 @@ import { useSyncExternalStore } from "react";
 import type { Project } from "@/coder/model";
 import { blankProject, projectFromTemplate, templateById } from "@/data/projects";
 import { uid } from "@/coder/model";
+import { seance } from "@/data/seances";
 
 export interface Equipe {
     name: string;
@@ -77,6 +78,26 @@ export function getOrCreateProject(id: string): Project | null {
     if (projects[id]) return projects[id];
     const t = templateById(id);
     return t ? projectFromTemplate(t, false) : null;
+}
+
+const KEY_LAST = "neo:dernier-projet";
+
+/** Retient le projet ouvert dans Coder, pour y revenir depuis l'accueil. */
+export function rememberLastProject(id: string) {
+    localStorage.setItem(KEY_LAST, id);
+}
+
+/**
+ * Le projet à ouvrir quand on touche « Coder » sur l'accueil : le dernier
+ * ouvert, sinon le projet de la séance en cours, sinon un projet vide.
+ */
+export function coderStartId(): string {
+    const last = localStorage.getItem(KEY_LAST);
+    if (last && (projects[last] || templateById(last))) return last;
+    const s = seance(equipe.seance);
+    const id = s.poubelle.project ?? s.jardin.project;
+    if (id && templateById(id)) return id;
+    return newBlankProject().id;
 }
 
 export function newBlankProject(): Project {

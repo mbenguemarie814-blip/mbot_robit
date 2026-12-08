@@ -1,7 +1,7 @@
 // ─── Coder : l'éditeur de blocs façon Scratch ───────────────────────────────
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookCheck, Check, Flag, Octagon, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
+import { BookCheck, Check, Flag, Plus, Save, Square, Trash2, X } from "lucide-react";
 import { BackButton, RotateHint } from "@/components/ui";
 import { BlockView, EditorCtx, type EditorApi } from "@/coder/Blocks";
 import { ALL_DEFS, CATEGORIES, argKinds, isValueShape, type BlockDef, type Category } from "@/coder/catalog";
@@ -10,12 +10,16 @@ import { Runtime } from "@/coder/runtime";
 import { Stage } from "@/coder/Stage";
 import { applyDrop, useBlockDrag, type DragSource } from "@/coder/useBlockDrag";
 import { C, projectFromTemplate, templateById } from "@/data/projects";
-import { getOrCreateProject, saveProject, useEquipe } from "@/lib/store";
-import { go } from "@/lib/router";
+import { coderStartId, getOrCreateProject, rememberLastProject, saveProject, useEquipe } from "@/lib/store";
+import { go, replace } from "@/lib/router";
 import { useRobot } from "@/hooks/use-robot";
 
-export function CoderPage({ id }: { id: string }) {
-    const initial = useMemo(() => getOrCreateProject(id), [id]);
+export function CoderPage({ id }: { id?: string }) {
+    // « Coder » depuis l'accueil : on ouvre directement l'éditeur, sur le dernier projet
+    useEffect(() => { if (!id) replace({ page: "coder", id: coderStartId() }); }, [id]);
+    useEffect(() => { if (id) rememberLastProject(id); }, [id]);
+    const initial = useMemo(() => (id ? getOrCreateProject(id) : null), [id]);
+    if (!id) return null;
     if (!initial) {
         return (
             <div className="p-8 text-center">
@@ -140,25 +144,23 @@ function Editor({ initial }: { initial: Project }) {
 
     return (
         <EditorCtx.Provider value={api}>
-            <div className="flex min-h-full flex-col gap-3 p-3 lg:h-full lg:min-h-0">
+            <div className="flex min-h-full flex-col gap-3 p-3 wide:h-full wide:min-h-0 short:gap-1.5 short:p-1.5 short:pl-[max(0.375rem,env(safe-area-inset-left))] short:pr-[max(0.375rem,env(safe-area-inset-right))]">
                 {/* En-tête */}
-                <header className="flex flex-wrap items-center gap-2">
+                <header className="flex shrink-0 flex-wrap items-center gap-2 wide:flex-nowrap">
                     <BackButton />
-                    <h1 className="text-2xl font-black">Coder</h1>
-                    <span className="flex max-w-[50vw] items-center gap-2 truncate rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm">
+                    <h1 className="text-2xl font-black short:text-xl">Coder</h1>
+                    <span className="flex min-w-0 items-center gap-2 truncate rounded-full bg-white px-3 py-1.5 text-sm font-bold shadow-sm short:py-1">
                         <span className="size-2 shrink-0 rounded-full bg-tile-blue" />
                         <span className="truncate">{project.title}</span>
                     </span>
-                    {isConnected && <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Robot connecté</span>}
-                    <div className="ml-auto flex items-center gap-2">
-                        <button title="Lancer (drapeau vert)" className="press grid size-11 place-items-center rounded-xl bg-green-500 text-white shadow" onClick={() => runtime.greenFlag()}>
+                    {isConnected && <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Robot connecté</span>}
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                        <button title="Lancer (drapeau vert)" aria-label="Lancer" className="press grid size-11 place-items-center rounded-xl bg-green-500 text-white shadow" onClick={() => runtime.greenFlag()}>
                             <Flag className="size-6 fill-white" />
                         </button>
-                        <button title="Arrêter" className="press grid size-11 place-items-center rounded-xl bg-red-500 text-white shadow" onClick={() => runtime.stopAll()}>
-                            <Octagon className="size-6 fill-white" />
-                        </button>
-                        <button title="Remettre la scène au départ" className="press grid size-11 place-items-center rounded-xl bg-white text-ink shadow" onClick={() => runtime.reset()}>
-                            <RotateCcw className="size-5" />
+                        {/* Le carré rouge arrête tout et remet la scène comme au départ */}
+                        <button title="Arrêter" aria-label="Arrêter" className="press grid size-11 place-items-center rounded-xl bg-red-500 text-white shadow" onClick={() => { runtime.stopAll(); runtime.reset(); }}>
+                            <Square className="size-5 fill-white" />
                         </button>
                         {equipe.enseignant && template && (
                             <button title="Correction" aria-label="Correction" className="press flex h-11 items-center gap-1.5 rounded-xl bg-amber-400 px-3 font-bold text-amber-950 shadow" onClick={loadCorrection}>
@@ -168,7 +170,7 @@ function Editor({ initial }: { initial: Project }) {
                         <button
                             title="J'ai fini"
                             aria-label="J'ai fini"
-                            className={`press flex h-11 items-center gap-1.5 rounded-xl px-3 font-bold shadow ${project.status === "terminé" ? "bg-emerald-600 text-white" : "bg-white text-emerald-700"}`}
+                            className={`press flex h-11 items-center gap-1.5 rounded-xl px-3 font-bold shadow max-lg:hidden ${project.status === "terminé" ? "bg-emerald-600 text-white" : "bg-white text-emerald-700"}`}
                             onClick={() => { setProject((p) => ({ ...p, status: p.status === "terminé" ? "en cours" : "terminé" })); setFlash(project.status === "terminé" ? "Projet rouvert." : "Bravo, projet terminé !"); }}
                         >
                             <Check className="size-5" /> <span className="hidden sm:inline">{project.status === "terminé" ? "Terminé" : "J'ai fini"}</span>
@@ -180,20 +182,20 @@ function Editor({ initial }: { initial: Project }) {
                 </header>
                 <RotateHint />
 
-                <div className="grid flex-1 gap-3 lg:min-h-0 lg:grid-cols-[76px_210px_minmax(0,1fr)_minmax(300px,34%)]">
+                <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 wide:grid-cols-[68px_180px_minmax(0,1fr)_minmax(170px,26%)] lg:grid-cols-[76px_210px_minmax(0,1fr)_minmax(300px,34%)] short:gap-1.5 short:grid-cols-[62px_minmax(150px,24%)_minmax(0,1fr)_minmax(150px,22%)]">
                     {/* Scène + sprites (en premier sur téléphone) */}
-                    <aside className="order-1 flex flex-col gap-3 lg:order-4 lg:min-h-0">
-                        <Stage runtime={runtime} project={project} className="shadow-sm" />
-                        <div className="rounded-2xl bg-white p-3 shadow-sm">
-                            <h2 className="mb-2 text-sm font-black">Sprites</h2>
-                            <div className="flex flex-wrap gap-2">
+                    <aside className="order-1 flex min-w-0 flex-col gap-3 wide:order-4 wide:min-h-0 wide:overflow-y-auto short:gap-1.5">
+                        <Stage runtime={runtime} project={project} className="shrink-0 shadow-sm" />
+                        <div className="rounded-2xl bg-white p-3 shadow-sm short:p-1.5">
+                            <h2 className="mb-2 text-sm font-black short:mb-1 short:text-xs">Sprites</h2>
+                            <div className="flex flex-wrap gap-2 short:gap-1">
                                 {project.sprites.map((s) => (
                                     <div key={s.name} className="relative">
                                         <button
                                             onClick={() => setSpriteName(s.name)}
-                                            className={`press flex w-[68px] flex-col items-center gap-0.5 rounded-xl border-2 p-1 ${s.name === sprite.name ? "border-tile-violet bg-violet-50" : "border-slate-200 bg-white"}`}
+                                            className={`press flex w-[68px] flex-col items-center gap-0.5 rounded-xl border-2 p-1 short:w-[52px] ${s.name === sprite.name ? "border-tile-violet bg-violet-50" : "border-slate-200 bg-white"}`}
                                         >
-                                            <CostumeThumb c={s.costumes[0]} className="size-10" />
+                                            <CostumeThumb c={s.costumes[0]} className="size-10 short:size-8" />
                                             <span className="w-full truncate text-center text-[11px] font-bold">{s.name}</span>
                                         </button>
                                         {s.name === sprite.name && project.sprites.length > 1 && (
@@ -203,7 +205,7 @@ function Editor({ initial }: { initial: Project }) {
                                         )}
                                     </div>
                                 ))}
-                                <button onClick={() => setLibrary(true)} className="press grid h-[66px] w-[68px] place-items-center rounded-xl border-2 border-dashed border-slate-300 text-slate-400" title="Ajouter un sprite">
+                                <button onClick={() => setLibrary(true)} className="press grid h-[66px] w-[68px] place-items-center rounded-xl border-2 short:h-[54px] short:w-[52px] border-dashed border-slate-300 text-slate-400" title="Ajouter un sprite">
                                     <Plus className="size-6" />
                                 </button>
                             </div>
@@ -211,21 +213,21 @@ function Editor({ initial }: { initial: Project }) {
                     </aside>
 
                     {/* Familles de blocs */}
-                    <nav className="order-2 flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm lg:order-1 lg:flex-col lg:overflow-y-auto">
+                    <nav className="order-2 flex min-w-0 gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm wide:order-1 wide:min-h-0 wide:flex-col wide:overflow-x-hidden wide:overflow-y-auto short:gap-0 short:p-1">
                         {CATEGORIES.map((c) => (
                             <button
                                 key={c.id}
                                 onClick={() => setCat(c.id)}
-                                className={`flex min-w-16 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10.5px] font-extrabold ${cat === c.id ? "bg-slate-100" : ""}`}
+                                className={`flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10.5px] font-extrabold wide:min-w-0 short:gap-0.5 short:py-1 short:text-[9px] ${cat === c.id ? "bg-slate-100" : ""}`}
                             >
-                                <span className="size-6 rounded-full" style={{ background: c.color, boxShadow: cat === c.id ? `0 0 0 3px white, 0 0 0 5px ${c.color}` : undefined }} />
+                                <span className="size-6 shrink-0 rounded-full short:size-5" style={{ background: c.color, boxShadow: cat === c.id ? `0 0 0 3px white, 0 0 0 5px ${c.color}` : undefined }} />
                                 {c.name}
                             </button>
                         ))}
                     </nav>
 
                     {/* Palette (lâcher un bloc ici = le supprimer) */}
-                    <section data-drop="palette" className={`order-3 max-h-72 overflow-auto rounded-2xl bg-white p-3 shadow-sm lg:order-2 lg:max-h-none ${dnd.hot === "palette" ? "ring-4 ring-red-300" : ""}`}>
+                    <section data-drop="palette" className={`order-3 max-h-72 min-w-0 overflow-auto rounded-2xl bg-white p-3 shadow-sm wide:order-2 wide:max-h-none wide:min-h-0 short:p-2 ${dnd.hot === "palette" ? "ring-4 ring-red-300" : ""}`}>
                         <h2 className="mb-2 flex items-center gap-2 text-sm font-black">
                             {CATEGORIES.find((c) => c.id === cat)?.name}
                             {dnd.hot === "palette" && <span className="flex items-center gap-1 text-red-600"><Trash2 className="size-4" /> supprimer</span>}
@@ -236,7 +238,7 @@ function Editor({ initial }: { initial: Project }) {
                     {/* Zone de code */}
                     <section
                         data-drop="workspace"
-                        className="relative order-4 flex min-h-80 flex-col overflow-auto rounded-2xl bg-white p-4 shadow-sm lg:order-3 lg:min-h-0"
+                        className="relative order-4 flex min-h-80 min-w-0 flex-col overflow-auto rounded-2xl bg-white p-4 shadow-sm wide:order-3 wide:min-h-0 short:p-2"
                         style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                     >
                         {sprite.scripts.length === 0 && (
