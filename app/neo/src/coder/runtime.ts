@@ -35,6 +35,10 @@ interface Thread {
 }
 
 const FRAME_MS = 1000 / 30;
+/** Robot relié : durée de roulage pour « avancer de 1 pas » (10 pas = 0,5 s). */
+const MS_PER_STEP = 50;
+/** Robot relié : durée de rotation pour 1 degré (90° ≈ 0,55 s) — à ajuster sur le vrai robot. */
+const MS_PER_DEGREE = 6;
 const num = (v: unknown) => {
     const n = Number(v);
     return Number.isFinite(n) ? n : 0;
@@ -221,14 +225,30 @@ export class Runtime {
             case "broadcastWait": await this.startHats((h) => h.op === "whenReceive" && String(h.args.msg) === String(a("msg"))); this.check(ctx); return;
 
             // Mouvement
+            // Le sprite Néo EST le robot : quand le robot est relié, il fait le même
+            // mouvement en vrai (et le dessin suit pendant ce temps).
             case "move": {
                 const r = (s.direction * Math.PI) / 180, n = num(a("n"));
-                s.x += n * Math.sin(r); s.y += n * Math.cos(r);
+                const x0 = s.x, y0 = s.y, dx = n * Math.sin(r), dy = n * Math.cos(r);
+                if (this.drivesRobot(s)) {
+                    await this.robotFor(n >= 0 ? "F" : "B", Math.abs(n) * MS_PER_STEP, ctx, (k) => { s.x = x0 + dx * k; s.y = y0 + dy * k; });
+                    return;
+                }
+                s.x += dx; s.y += dy;
                 this.changed();
                 return;
             }
-            case "turnRight": s.direction = wrapDir(s.direction + num(a("deg"))); this.changed(); return;
-            case "turnLeft": s.direction = wrapDir(s.direction - num(a("deg"))); this.changed(); return;
+            case "turnRight":
+            case "turnLeft": {
+                const deg = num(a("deg")) * (b.op === "turnRight" ? 1 : -1), d0 = s.direction;
+                if (this.drivesRobot(s)) {
+                    await this.robotFor(deg >= 0 ? "R" : "L", Math.abs(deg) * MS_PER_DEGREE, ctx, (k) => { s.direction = wrapDir(d0 + deg * k); });
+                    return;
+                }
+                s.direction = wrapDir(d0 + deg);
+                this.changed();
+                return;
+            }
             case "pointDir": s.direction = wrapDir(num(a("deg"))); this.changed(); return;
             case "goto": s.x = num(a("x")); s.y = num(a("y")); this.changed(); return;
             case "changeX": s.x += num(a("d")); this.changed(); return;
@@ -329,6 +349,28 @@ export class Runtime {
             case "robotSpeed": this.robot({ cmd: "SPD", value: Math.max(0, Math.min(100, num(a("v")))) }); return;
             case "robotLed": this.robot({ cmd: "LED", on: String(a("on")) === "1", color: "#00ff66" }); return;
             case "robotDance": this.robot({ cmd: "DANCE" }); return;
+        }
+    }
+
+    /** Le sprite Néo pilote le vrai robot quand celui-ci est relié. */
+    private drivesRobot(s: SpriteState): boolean {
+        return s.name === "Néo" && robotConnection.isConnected;
+    }
+
+    /** Fait rouler le robot dans une direction pendant `ms`, en animant le dessin. */
+    private async robotFor(dir: "F" | "B" | "L" | "R", ms: number, ctx: Ctx, step: (k: number) => void) {
+        robotConnection.send({ cmd: "DIR", dir }).catch(() => {});
+        const t0 = Date.now();
+        try {
+            while (Date.now() - t0 < ms) {
+                step((Date.now() - t0) / ms);
+                this.changed();
+                await this.frame(ctx);
+            }
+            step(1);
+            this.changed();
+        } finally {
+            robotConnection.send({ cmd: "DIR", dir: "S" }).catch(() => {});
         }
     }
 

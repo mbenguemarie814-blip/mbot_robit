@@ -222,14 +222,14 @@ function Editor({ initial }: { initial: Project }) {
                     </aside>
 
                     {/* Familles de blocs */}
-                    <nav className="order-2 flex min-w-0 gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm wide:order-1 wide:min-h-0 wide:flex-col wide:overflow-x-hidden wide:overflow-y-auto short:gap-0 short:p-1">
+                    <nav className="order-2 flex min-w-0 gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm wide:order-1 wide:min-h-0 wide:flex-col wide:overflow-x-hidden wide:overflow-y-auto short:gap-0 short:px-1 short:py-0.5">
                         {CATEGORIES.map((c) => (
                             <button
                                 key={c.id}
                                 onClick={() => setCat(c.id)}
-                                className={`flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10.5px] font-extrabold wide:min-w-0 short:gap-0.5 short:py-1 short:text-[9px] ${cat === c.id ? "bg-slate-100" : ""}`}
+                                className={`flex min-w-16 shrink-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10.5px] font-extrabold wide:min-w-0 short:gap-0 short:py-0.5 short:text-[9px] short:leading-tight ${cat === c.id ? "bg-slate-100" : ""}`}
                             >
-                                <span className="size-6 shrink-0 rounded-full short:size-5" style={{ background: c.color, boxShadow: cat === c.id ? `0 0 0 3px white, 0 0 0 5px ${c.color}` : undefined }} />
+                                <span className="size-6 shrink-0 rounded-full short:size-4" style={{ background: c.color, boxShadow: cat === c.id ? `0 0 0 3px white, 0 0 0 5px ${c.color}` : undefined }} />
                                 {c.name}
                             </button>
                         ))}
