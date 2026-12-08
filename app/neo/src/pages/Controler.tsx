@@ -9,7 +9,7 @@ import {
     ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, Bot, Circle, Footprints, Gauge,
     Lightbulb, Move, Music2, Octagon, Route, SlidersHorizontal, SlidersVertical, X,
 } from "lucide-react";
-import { BackButton, Neo, RotateHint } from "@/components/ui";
+import { BackButton, FullscreenButton, Neo, RotateHint } from "@/components/ui";
 import { useRobot } from "@/hooks/use-robot";
 import { go } from "@/lib/router";
 import { uid } from "@/coder/model";
@@ -158,39 +158,42 @@ export function Controler() {
     const overTrash = hot === "trash";
 
     return (
-        <div className="flex min-h-full flex-col gap-3 p-3 wide:h-full wide:min-h-0">
-            <header className="flex items-center gap-3">
+        // touch-action « pan » : on peut faire défiler, mais pas zoomer à deux doigts
+        // ni zoomer par double-toucher pendant qu'on pilote.
+        <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-none p-3 [touch-action:pan-x_pan-y] wide:overflow-hidden short:gap-1.5 short:p-1.5 short:pl-[max(0.375rem,env(safe-area-inset-left))] short:pr-[max(0.375rem,env(safe-area-inset-right))]">
+            <header className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                 <BackButton />
-                <h1 className="text-2xl font-black sm:text-3xl">Contrôler</h1>
+                <h1 className="text-xl font-black sm:text-3xl short:text-lg">Contrôler</h1>
                 <button
                     onClick={() => !r.isConnected && go({ page: "connecter" })}
-                    className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-black shadow-sm ${r.isConnected ? "bg-white text-emerald-800" : "bg-white text-red-700"}`}
+                    className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-black shadow-sm sm:text-sm ${r.isConnected ? "bg-white text-emerald-800" : "bg-white text-red-700"}`}
                 >
-                    <span className={`size-2.5 rounded-full ${r.isConnected ? "bg-emerald-500" : "bg-red-500"}`} />
-                    {r.isConnected ? "Néo connecté" : "Néo non connecté"}
+                    <span className={`size-2.5 shrink-0 rounded-full ${r.isConnected ? "bg-emerald-500" : "bg-red-500"}`} />
+                    {r.isConnected ? "Connecté" : "Non connecté"}
                 </button>
-                <div className="ml-auto flex items-center gap-2">
-                    <span className="max-w-[45vw] truncate rounded-2xl bg-white px-3 py-1.5 text-sm font-black text-emerald-800 shadow-sm">{bubble}</span>
-                    <Neo className="size-12 shrink-0" />
+                <div className="flex min-w-0 items-center gap-2 max-sm:order-last max-sm:w-full max-sm:justify-end sm:ml-auto">
+                    <span className="min-w-0 truncate rounded-2xl bg-white px-3 py-1.5 text-xs font-black text-emerald-800 shadow-sm sm:text-sm short:py-1">{bubble}</span>
+                    <Neo className="size-10 shrink-0 sm:size-12 short:size-8" />
                 </div>
+                <div className="ml-auto sm:ml-0"><FullscreenButton /></div>
             </header>
             <RotateHint />
 
-            <div className="grid flex-1 gap-3 wide:min-h-0 wide:grid-cols-[112px_minmax(0,1fr)_96px] lg:grid-cols-[180px_minmax(0,1fr)_150px]">
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 wide:content-stretch wide:grid-cols-[112px_minmax(0,1fr)_96px] lg:grid-cols-[180px_minmax(0,1fr)_150px] short:gap-1.5 short:grid-cols-[116px_minmax(0,1fr)_64px]">
                 {/* Réserve de commandes */}
-                <aside className="rounded-3xl bg-white p-3 shadow-sm wide:min-h-0 wide:overflow-y-auto">
-                    <h2 className="mb-2 font-black">Les commandes</h2>
-                    <div className="flex gap-3 overflow-x-auto pb-1 wide:grid wide:grid-cols-1 wide:overflow-visible lg:grid-cols-2">
+                <aside className="min-w-0 rounded-3xl bg-white p-3 shadow-sm wide:min-h-0 wide:overflow-y-auto short:rounded-2xl short:p-1.5">
+                    <h2 className="mb-2 font-black short:hidden">Les commandes</h2>
+                    <div className="flex gap-2 overflow-x-auto pb-1 wide:grid wide:grid-cols-1 wide:overflow-visible lg:grid-cols-2 short:grid-cols-2 short:gap-x-1 short:gap-y-1.5 short:pb-0">
                         {COMMANDS.map((c) => {
                             const Icon = c.icon;
                             return (
                                 <button
                                     key={c.type}
                                     onPointerDown={(e) => begin(e, { kind: "new", type: c.type })}
-                                    className="press flex w-[68px] shrink-0 touch-none flex-col items-center gap-1 wide:w-auto"
+                                    className="press flex w-[68px] shrink-0 touch-none flex-col items-center gap-1 wide:w-auto short:gap-0.5"
                                 >
-                                    <span className={`grid size-14 place-items-center rounded-2xl bg-gradient-to-br text-white shadow ${c.grad}`}><Icon className="size-6" strokeWidth={2.5} /></span>
-                                    <span className="text-center text-[11px] font-extrabold leading-tight">{c.name}</span>
+                                    <span className={`grid size-14 place-items-center rounded-2xl bg-gradient-to-br text-white shadow ${c.grad} short:size-11 short:rounded-xl`}><Icon className="size-6 short:size-5" strokeWidth={2.5} /></span>
+                                    <span className="text-center text-[11px] font-extrabold leading-tight short:line-clamp-1 short:text-[9px]">{c.name}</span>
                                 </button>
                             );
                         })}
@@ -200,10 +203,10 @@ export function Controler() {
                 {/* Espace de contrôle */}
                 <section
                     data-ctl="space"
-                    className={`rounded-3xl border-2 bg-white/70 p-3 wide:min-h-0 wide:overflow-y-auto ${dragging && drag?.d.kind === "new" ? "border-dashed border-green-500" : "border-white"}`}
+                    className={`min-w-0 rounded-3xl border-2 bg-white/70 p-3 wide:min-h-0 wide:overflow-y-auto short:rounded-2xl short:p-1.5 ${dragging && drag?.d.kind === "new" ? "border-dashed border-green-500" : "border-white"}`}
                     style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                 >
-                    <div data-ctl="space" className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-3">
+                    <div data-ctl="space" className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 short:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] short:gap-1.5">
                         {layout.map((p) => (
                             <CardShell
                                 key={p.key}
@@ -216,7 +219,7 @@ export function Controler() {
                                 <Command type={p.type} say={say} />
                             </CardShell>
                         ))}
-                        <div data-ctl="space" className="grid min-h-36 place-items-center rounded-2xl border-2 border-dashed border-slate-300 p-3 text-center text-sm font-bold text-slate-400">
+                        <div data-ctl="space" className="grid min-h-28 place-items-center rounded-2xl border-2 border-dashed border-slate-300 p-3 text-center text-sm font-bold text-slate-400 short:min-h-20 short:p-1.5 short:text-xs">
                             Glisse une commande ici
                         </div>
                     </div>
@@ -225,10 +228,10 @@ export function Controler() {
                 {/* Poubelle */}
                 <div
                     data-ctl="trash"
-                    className={`flex items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-4 text-center transition-all wide:flex-col ${overTrash ? "scale-105 border-red-500 bg-red-100" : "border-rose-300 bg-rose-50"}`}
+                    className={`flex items-center justify-center gap-3 rounded-3xl border-2 border-dashed p-3 text-center transition-all wide:flex-col short:gap-1 short:rounded-2xl short:p-1 ${overTrash ? "scale-105 border-red-500 bg-red-100" : "border-rose-300 bg-rose-50"}`}
                 >
-                    <img data-ctl="trash" src={overTrash ? "/assets/costumes/poubelle-ouverte.svg" : "/assets/costumes/poubelle-fermee.svg"} alt="" className="h-16 w-14 object-contain" />
-                    <span data-ctl="trash" className="text-sm font-black text-red-700">Glisse ici pour supprimer</span>
+                    <img data-ctl="trash" src={overTrash ? "/assets/costumes/poubelle-ouverte.svg" : "/assets/costumes/poubelle-fermee.svg"} alt="" className="h-12 w-11 object-contain short:h-9 short:w-8" />
+                    <span data-ctl="trash" className="text-sm font-black text-red-700 short:text-[10px] short:leading-tight">Glisse ici pour supprimer</span>
                 </div>
             </div>
 
@@ -259,21 +262,21 @@ function CardShell({ placed, hot, faded, onGrab, onRemove, children }: {
     return (
         <div
             data-ctl={`card:${placed.key}`}
-            className={`flex min-h-36 flex-col rounded-2xl bg-white shadow-[0_6px_20px_-10px_rgb(30_58_95/0.35)] transition ${hot ? "ring-4 ring-green-400" : ""} ${faded ? "opacity-40" : ""}`}
+            className={`flex min-h-28 min-w-0 flex-col rounded-2xl bg-white short:min-h-0 shadow-[0_6px_20px_-10px_rgb(30_58_95/0.35)] transition ${hot ? "ring-4 ring-green-400" : ""} ${faded ? "opacity-40" : ""}`}
         >
-            <div onPointerDown={onGrab} className="flex cursor-grab touch-none items-center gap-2 px-3 pt-2.5" title="Glisse pour déplacer">
+            <div onPointerDown={onGrab} className="flex cursor-grab touch-none items-center gap-2 py-0.5 pl-3 pr-1 short:pl-2" title="Glisse pour déplacer">
                 <span className={`size-2.5 shrink-0 rounded-full ${c.dot}`} />
-                <span className="truncate text-sm font-black">{c.name}</span>
+                <span className="truncate text-sm font-black short:text-xs">{c.name}</span>
                 <button
                     aria-label={`Retirer ${c.name}`}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={onRemove}
-                    className="ml-auto grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600"
+                    className="ml-auto grid size-11 shrink-0 place-items-center rounded-full short:size-8"
                 >
-                    <X className="size-4" />
+                    <span className="grid size-7 place-items-center rounded-full bg-slate-100 text-slate-600"><X className="size-4" /></span>
                 </button>
             </div>
-            <div className="grid flex-1 place-items-center p-3">{children}</div>
+            <div className="grid flex-1 place-items-center px-2 pb-2 short:px-1.5 short:pb-1.5">{children}</div>
         </div>
     );
 }
@@ -288,13 +291,13 @@ function Command({ type, say }: { type: CmdType; say: (t: string) => void }) {
         onPointerCancel: () => r.send({ cmd: "DIR", dir: "S" }),
         onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
     });
-    const btn = "press grid size-12 touch-none place-items-center rounded-xl text-white shadow-[0_4px_0_rgb(0_0_0/0.18)]";
+    const btn = "press grid size-12 touch-none select-none short:size-11 place-items-center rounded-xl text-white shadow-[0_4px_0_rgb(0_0_0/0.18)]";
 
     switch (type) {
         case "joystick": return <Joystick onStart={() => say("Je bouge dans tous les sens")} />;
         case "croix":
             return (
-                <div className="grid grid-cols-3 gap-1.5" onPointerDown={() => say("Je vais dans cette direction")}>
+                <div className="grid grid-cols-3 gap-1.5 short:gap-0.5" onPointerDown={() => say("Je vais dans cette direction")}>
                     <span /><button aria-label="Avancer" className={`${btn} bg-green-600`} {...hold("F")}><ArrowUp className="size-6" /></button><span />
                     <button aria-label="Gauche" className={`${btn} bg-green-600`} {...hold("L")}><ArrowLeft className="size-6" /></button>
                     <span />
@@ -306,7 +309,7 @@ function Command({ type, say }: { type: CmdType; say: (t: string) => void }) {
         case "hslider": return <PillSlider onDone={(v) => say(`Curseur horizontal : ${v} %`)} />;
         case "updown":
             return (
-                <div className="flex flex-col gap-2" onPointerDown={() => say("J'avance ou je recule")}>
+                <div className="flex flex-col gap-2 short:flex-row" onPointerDown={() => say("J'avance ou je recule")}>
                     <button aria-label="Avancer" className={`${btn} bg-blue-600`} {...hold("F")}><ArrowUp className="size-6" /></button>
                     <button aria-label="Reculer" className={`${btn} bg-teal-700`} {...hold("B")}><ArrowDown className="size-6" /></button>
                 </div>
@@ -324,7 +327,7 @@ function Command({ type, say }: { type: CmdType; say: (t: string) => void }) {
                 <button
                     aria-label="Stop"
                     onClick={() => { r.send({ cmd: "STOP" }); say("Je m'arrête !"); }}
-                    className="press grid size-20 place-items-center rounded-full bg-red-500 text-lg font-black text-white shadow-[0_5px_0_#b91c1c]"
+                    className="press grid size-20 place-items-center rounded-full bg-red-500 short:size-16 text-lg font-black text-white shadow-[0_5px_0_#b91c1c]"
                 >
                     STOP
                 </button>
@@ -370,10 +373,10 @@ function Joystick({ onStart }: { onStart: () => void }) {
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
-            className="relative grid size-28 touch-none place-items-center rounded-full bg-indigo-100"
+            className="relative grid size-32 touch-none select-none place-items-center rounded-full bg-indigo-100 short:size-20"
         >
-            <div className="size-20 rounded-full bg-indigo-200/70" />
-            <div className="absolute size-11 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 shadow-lg" style={{ transform: `translate(${p.x}px, ${p.y}px)` }} />
+            <div className="size-[70%] rounded-full bg-indigo-200/70" />
+            <div className="absolute size-12 rounded-full short:size-10 bg-gradient-to-br from-blue-500 to-violet-600 shadow-lg" style={{ transform: `translate(${p.x}px, ${p.y}px)` }} />
         </div>
     );
 }
@@ -389,20 +392,21 @@ function PillSlider({ vertical = false, onDone }: { vertical?: boolean; onDone: 
         setV(Math.round(Math.max(0, Math.min(1, k)) * 100));
     };
     return (
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-1 short:flex-row short:gap-1.5">
             <div
                 ref={ref}
                 onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); set(e); }}
                 onPointerMove={set}
                 onPointerUp={() => onDone(v)}
-                className={`relative touch-none rounded-full border-4 border-violet-600 bg-violet-300 ${vertical ? "h-28 w-12" : "h-12 w-36"}`}
+                onPointerCancel={() => onDone(v)}
+                className={`relative touch-none rounded-full border-4 border-violet-600 bg-violet-300 ${vertical ? "h-28 w-12 short:h-[76px]" : "h-12 w-36 short:w-28"}`}
             >
                 <div
                     className="absolute size-9 rounded-full bg-white shadow"
                     style={vertical ? { left: 2, top: `calc((100% - 40px) * ${(100 - v) / 100} + 2px)` } : { top: 2, left: `calc((100% - 40px) * ${v / 100} + 2px)` }}
                 />
             </div>
-            <span className="text-xs font-black text-violet-700">{v} %</span>
+            <span className="whitespace-nowrap text-xs font-black text-violet-700">{v} %</span>
         </div>
     );
 }
@@ -412,13 +416,13 @@ function Vitesse({ say }: { say: (t: string) => void }) {
     const [v, setV] = useState(60);
     return (
         <div className="w-full">
-            <div className="mb-1 flex justify-between text-sm font-black"><span>Vitesse</span><span className="text-green-600">{v} %</span></div>
+            <div className="flex justify-between text-sm font-black"><span>Vitesse</span><span className="text-green-600">{v} %</span></div>
             <input
                 type="range" min={0} max={100} step={5} value={v}
                 onChange={(e) => setV(Number(e.target.value))}
                 onPointerUp={() => { r.send({ cmd: "SPD", value: v }); say(`Vitesse : ${v} %`); }}
                 onKeyUp={() => { r.send({ cmd: "SPD", value: v }); say(`Vitesse : ${v} %`); }}
-                className="h-3 w-full cursor-pointer appearance-none rounded-full bg-gradient-to-r from-green-500 to-blue-500 accent-blue-600"
+                className="range-big w-full cursor-pointer"
             />
         </div>
     );
@@ -431,7 +435,7 @@ function Led({ say }: { say: (t: string) => void }) {
         <button
             aria-label={on ? "Éteindre la LED" : "Allumer la LED"}
             onClick={() => { r.send({ cmd: "LED", on: !on, color: "#ffd000" }); setOn(!on); say(on ? "Lumière éteinte" : "Lumière allumée !"); }}
-            className={`press grid size-20 place-items-center rounded-full border-4 transition ${on ? "border-yellow-400 bg-yellow-300 shadow-[0_0_30px_8px_rgb(250_204_21/0.6)]" : "border-slate-200 bg-slate-100"}`}
+            className={`press grid size-20 place-items-center rounded-full border-4 transition short:size-16 ${on ? "border-yellow-400 bg-yellow-300 shadow-[0_0_30px_8px_rgb(250_204_21/0.6)]" : "border-slate-200 bg-slate-100"}`}
         >
             <Lightbulb className={`size-9 ${on ? "fill-yellow-100 text-amber-700" : "text-slate-500"}`} />
         </button>
@@ -511,7 +515,7 @@ function Parcours({ say }: { say: (t: string) => void }) {
     }
     return (
         <div className="flex w-full flex-col items-center gap-2">
-            <svg viewBox="0 0 140 64" className="w-full max-w-44">
+            <svg viewBox="0 0 140 64" className="w-full max-w-44 short:max-w-28">
                 <path ref={pathRef} d={PATH} fill="none" stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" strokeDasharray="2 9" />
                 <circle cx="10" cy="50" r="7" fill="#22c55e" />
                 <circle cx="130" cy="50" r="7" fill="#ec4899" />

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Maximize, Minimize } from "lucide-react";
 import { back } from "@/lib/router";
 
 export const NEO_IMG = "/assets/neo.png";
@@ -12,6 +12,37 @@ export function BackButton() {
     return (
         <button onClick={back} aria-label="Retour" className="press grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm">
             <ChevronLeft className="size-6" strokeWidth={2.5} />
+        </button>
+    );
+}
+
+/**
+ * Plein écran (sans la barre d'adresse) ; à l'horizontale si le téléphone le permet.
+ * Caché quand le navigateur ne sait pas faire (iPhone) ou quand l'app est déjà
+ * ouverte depuis l'écran d'accueil.
+ */
+export function FullscreenButton() {
+    const [full, setFull] = useState(() => !!document.fullscreenElement);
+    useEffect(() => {
+        const on = () => setFull(!!document.fullscreenElement);
+        document.addEventListener("fullscreenchange", on);
+        return () => document.removeEventListener("fullscreenchange", on);
+    }, []);
+    const installed = window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+    if (!document.fullscreenEnabled || installed) return null;
+    const toggle = async () => {
+        try {
+            if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+            await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+            // Garder la manette à l'horizontale (Chrome Android, en plein écran seulement)
+            const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+            await o.lock?.("landscape").catch(() => {});
+        } catch { /* refusé par le navigateur : on reste comme avant */ }
+    };
+    return (
+        <button onClick={toggle} aria-label={full ? "Quitter le plein écran" : "Plein écran"} title={full ? "Quitter le plein écran" : "Plein écran"}
+            className="press grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm">
+            {full ? <Minimize className="size-5" strokeWidth={2.5} /> : <Maximize className="size-5" strokeWidth={2.5} />}
         </button>
     );
 }
