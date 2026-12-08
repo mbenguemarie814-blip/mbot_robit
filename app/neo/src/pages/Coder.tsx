@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCheck, Check, Flag, Plus, Save, Square, Trash2, X } from "lucide-react";
-import { BackButton, RotateHint } from "@/components/ui";
+import { BackButton, LandscapeGate } from "@/components/ui";
+import { FatScrollbar } from "@/components/FatScrollbar";
 import { BlockList, BlockView, EditorCtx, type EditorApi } from "@/coder/Blocks";
 import { ALL_DEFS, CATEGORIES, DEFS, argKinds, isValueShape, type BlockDef, type Category } from "@/coder/catalog";
 import { cleanScripts, cloneWithNewIds, collectIds, findBlock, locate, placeScripts, uid, type Block, type Costume, type Project, type Script, type SpriteDef } from "@/coder/model";
@@ -76,6 +77,8 @@ function Editor({ initial }: { initial: Project }) {
     };
 
     const canvasRef = useRef<HTMLDivElement>(null);
+    const paletteRef = useRef<HTMLElement>(null);
+    const workspaceRef = useRef<HTMLElement>(null);
     const dnd = useBlockDrag({
         canvas: () => ({ el: canvasRef.current, zoom }),
         findBlock: (bid) => findBlock(sprite.scripts, bid),
@@ -189,7 +192,7 @@ function Editor({ initial }: { initial: Project }) {
                         </button>
                     </div>
                 </header>
-                <RotateHint />
+                <LandscapeGate />
 
                 <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 wide:grid-cols-[68px_180px_minmax(0,1fr)_minmax(170px,26%)] lg:grid-cols-[76px_210px_minmax(0,1fr)_minmax(300px,34%)] short:gap-1.5 short:grid-cols-[62px_minmax(150px,24%)_minmax(0,1fr)_minmax(150px,22%)]">
                     {/* Scène + sprites (en premier sur téléphone) */}
@@ -236,18 +239,23 @@ function Editor({ initial }: { initial: Project }) {
                     </nav>
 
                     {/* Palette (lâcher un bloc ici = le supprimer) */}
-                    <section data-drop="palette" className={`order-3 max-h-72 min-w-0 overflow-auto rounded-2xl bg-white p-3 shadow-sm wide:order-2 wide:max-h-none wide:min-h-0 short:p-2 ${dnd.hot === "palette" ? "ring-4 ring-red-300" : ""}`}>
+                    <div data-drop="palette" className="relative order-3 min-w-0 wide:order-2 wide:min-h-0">
+                    <section ref={paletteRef} data-drop="palette" className={`no-vbar h-full max-h-72 overflow-auto rounded-2xl bg-white p-3 pr-7 shadow-sm wide:max-h-none short:p-2 short:pr-6 ${dnd.hot === "palette" ? "ring-4 ring-red-300" : ""}`}>
                         <h2 className="mb-2 flex items-center gap-2 text-sm font-black">
                             {CATEGORIES.find((c) => c.id === cat)?.name}
                             {dnd.hot === "palette" && <span className="flex items-center gap-1 text-red-600"><Trash2 className="size-4" /> supprimer</span>}
                         </h2>
                         <Palette cat={cat} project={project} sprite={sprite} api={api} />
                     </section>
+                    <FatScrollbar target={paletteRef} />
+                    </div>
 
                     {/* Zone de code */}
+                    <div data-drop="workspace" className="relative order-4 min-w-0 wide:order-3 wide:min-h-0">
                     <section
+                        ref={workspaceRef}
                         data-drop="workspace"
-                        className="relative order-4 flex min-h-80 min-w-0 flex-col overflow-auto rounded-2xl bg-white p-4 shadow-sm wide:order-3 wide:min-h-0 short:p-2"
+                        className="no-vbar relative flex h-full min-h-80 flex-col overflow-auto rounded-2xl bg-white p-4 pr-7 shadow-sm wide:min-h-0 short:p-2 short:pr-7"
                         style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                     >
                         {sprite.scripts.length === 0 && (
@@ -272,11 +280,13 @@ function Editor({ initial }: { initial: Project }) {
                                 </div>
                             ))}
                         </div>
-                        <div className="pointer-events-none sticky bottom-0 flex justify-end gap-2">
+                        <div className="pointer-events-none sticky bottom-0 flex justify-end gap-2 pr-1">
                             <button title="Zoom arrière" aria-label="Zoom arrière" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))} className="press pointer-events-auto grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-xl font-black shadow">−</button>
                             <button title="Zoom avant" aria-label="Zoom avant" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))} className="press pointer-events-auto grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-xl font-black shadow">+</button>
                         </div>
                     </section>
+                    <FatScrollbar target={workspaceRef} />
+                    </div>
                 </div>
             </div>
 

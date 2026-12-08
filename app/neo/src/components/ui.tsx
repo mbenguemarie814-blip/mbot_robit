@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, Maximize, Minimize } from "lucide-react";
 import { back } from "@/lib/router";
+import { LANDSCAPE_PAGES, enterLandscape, isPhone, leaveLandscape } from "@/lib/orientation";
 
 export const NEO_IMG = "/assets/neo.png";
 
@@ -87,6 +88,40 @@ export function ThemeBadge({ theme }: { theme: "jardin" | "poubelle" | "libre" }
     } as const;
     const label = { jardin: "Jardin", poubelle: "Poubelle", libre: "Libre" }[theme];
     return <span className={`rounded-lg px-2.5 py-0.5 text-sm font-extrabold ${styles[theme]}`}>{label}</span>;
+}
+
+/**
+ * Coder et Contrôler se tiennent à l'horizontale. Sur téléphone tenu debout
+ * (page ouverte par un lien ou rechargée), un écran propose de passer à
+ * l'horizontale ; en quittant la page, on rend le téléphone comme avant.
+ */
+export function LandscapeGate() {
+    const query = "(orientation: portrait)";
+    const [portrait, setPortrait] = useState(() => isPhone() && window.matchMedia(query).matches);
+    const [skip, setSkip] = useState(false);
+    useEffect(() => {
+        const mq = window.matchMedia(query);
+        const on = () => setPortrait(isPhone() && mq.matches);
+        mq.addEventListener("change", on);
+        void enterLandscape(); // marche si on vient de toucher une tuile
+        return () => {
+            mq.removeEventListener("change", on);
+            const next = window.location.hash.replace(/^#\/?/, "").split("/")[0];
+            if (!LANDSCAPE_PAGES.has(next)) void leaveLandscape();
+        };
+    }, []);
+    if (!portrait || skip) return null;
+    return (
+        <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-gradient-to-br from-indigo-600 to-violet-700 p-8 text-center text-white">
+            <span className="text-7xl" style={{ display: "inline-block", transform: "rotate(-90deg)" }}>📱</span>
+            <p className="text-2xl font-black">Cette page se tient à l'horizontale</p>
+            <p className="font-bold text-white/80">Comme une manette de jeu : tu auras plus de place.</p>
+            <button onClick={() => void enterLandscape()} className="press rounded-full bg-white px-8 py-4 text-lg font-black text-indigo-700 shadow-lg">
+                Passer à l'horizontale
+            </button>
+            <button onClick={() => setSkip(true)} className="text-sm font-bold text-white/70 underline">Rester à la verticale</button>
+        </div>
+    );
 }
 
 /** Sur téléphone tenu debout : conseille de le tourner (Coder et Contrôler se tiennent à l'horizontale). */

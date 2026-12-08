@@ -202,3 +202,9 @@ button:disabled {
   70% { transform: translateY(-12px) rotate(4deg); }
 }
 .neo-jump { animation: neo-jump 0.9s ease-in-out 2; }
+
+/* Zones avec notre barre épaisse (FatScrollbar) : on cache la barre verticale
+   du navigateur, on garde une barre horizontale bien visible */
+.no-vbar::-webkit-scrollbar { width: 0; height: 12px; }
+.no-vbar::-webkit-scrollbar-track { background: rgb(226 232 240 / 0.9); border-radius: 999px; }
+.no-vbar::-webkit-scrollbar-thumb { background: rgb(100 116 139); border-radius: 999px; }

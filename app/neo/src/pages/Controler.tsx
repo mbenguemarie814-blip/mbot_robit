@@ -9,7 +9,8 @@ import {
     ArrowDown, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUp, ArrowUpDown, Bot, Circle, Footprints, Gauge,
     Lightbulb, Move, Music2, Octagon, Route, SlidersHorizontal, SlidersVertical, X,
 } from "lucide-react";
-import { BackButton, FullscreenButton, Neo, RotateHint } from "@/components/ui";
+import { BackButton, FullscreenButton, LandscapeGate, Neo } from "@/components/ui";
+import { FatScrollbar } from "@/components/FatScrollbar";
 import { useRobot } from "@/hooks/use-robot";
 import { go } from "@/lib/router";
 import { uid } from "@/coder/model";
@@ -61,6 +62,8 @@ export function Controler() {
     const [drag, setDrag] = useState<{ d: Drag; x: number; y: number; started: boolean } | null>(null);
     const [hot, setHot] = useState<string | null>(null);
     const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const reserveRef = useRef<HTMLElement>(null);
+    const spaceRef = useRef<HTMLElement>(null);
 
     useEffect(() => { localStorage.setItem(STORE, JSON.stringify(layout)); }, [layout]);
 
@@ -177,11 +180,12 @@ export function Controler() {
                 </div>
                 <div className="ml-auto sm:ml-0"><FullscreenButton /></div>
             </header>
-            <RotateHint />
+            <LandscapeGate />
 
-            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 wide:content-stretch wide:grid-cols-[112px_minmax(0,1fr)_96px] lg:grid-cols-[180px_minmax(0,1fr)_150px] short:gap-1.5 short:grid-cols-[116px_minmax(0,1fr)_64px]">
+            <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-3 wide:content-stretch wide:grid-cols-[112px_minmax(0,1fr)_96px] lg:grid-cols-[180px_minmax(0,1fr)_150px] short:gap-1.5 short:grid-cols-[128px_minmax(0,1fr)_64px]">
                 {/* Réserve de commandes */}
-                <aside className="min-w-0 rounded-3xl bg-white p-3 shadow-sm wide:min-h-0 wide:overflow-y-auto short:rounded-2xl short:p-1.5">
+                <div className="relative min-w-0 wide:min-h-0">
+                <aside ref={reserveRef} className="no-vbar h-full rounded-3xl bg-white p-3 shadow-sm wide:overflow-y-auto wide:pr-6 short:rounded-2xl short:p-1.5 short:pr-5">
                     <h2 className="mb-2 font-black short:hidden">Les commandes</h2>
                     <div className="flex gap-2 overflow-x-auto pb-1 wide:grid wide:grid-cols-1 wide:overflow-visible lg:grid-cols-2 short:grid-cols-2 short:gap-x-1 short:gap-y-1.5 short:pb-0">
                         {COMMANDS.map((c) => {
@@ -199,11 +203,15 @@ export function Controler() {
                         })}
                     </div>
                 </aside>
+                <FatScrollbar target={reserveRef} width={14} />
+                </div>
 
                 {/* Espace de contrôle */}
+                <div data-ctl="space" className="relative min-w-0 wide:min-h-0">
                 <section
+                    ref={spaceRef}
                     data-ctl="space"
-                    className={`min-w-0 rounded-3xl border-2 bg-white/70 p-3 wide:min-h-0 wide:overflow-y-auto short:rounded-2xl short:p-1.5 ${dragging && drag?.d.kind === "new" ? "border-dashed border-green-500" : "border-white"}`}
+                    className={`no-vbar h-full rounded-3xl border-2 bg-white/70 p-3 wide:overflow-y-auto wide:pr-7 short:rounded-2xl short:p-1.5 short:pr-6 ${dragging && drag?.d.kind === "new" ? "border-dashed border-green-500" : "border-white"}`}
                     style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                 >
                     <div data-ctl="space" className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3 short:grid-cols-[repeat(auto-fill,minmax(130px,1fr))] short:gap-1.5">
@@ -224,6 +232,8 @@ export function Controler() {
                         </div>
                     </div>
                 </section>
+                <FatScrollbar target={spaceRef} />
+                </div>
 
                 {/* Poubelle */}
                 <div

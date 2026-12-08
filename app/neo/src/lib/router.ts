@@ -5,6 +5,7 @@
 // Le bouton « retour » du navigateur et du téléphone marche tout seul.
 
 import { useEffect, useState } from "react";
+import { LANDSCAPE_PAGES, enterLandscape } from "./orientation";
 
 export type Route =
     | { page: "accueil" }
@@ -37,6 +38,8 @@ export function href(route: Route): string {
 }
 
 export function go(route: Route) {
+    // Appelé pendant le toucher : le navigateur permet alors le plein écran à l'horizontale
+    if (LANDSCAPE_PAGES.has(route.page)) void enterLandscape();
     window.location.hash = href(route);
 }
 
