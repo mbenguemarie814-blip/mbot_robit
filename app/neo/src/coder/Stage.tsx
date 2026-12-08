@@ -78,7 +78,15 @@ export function Stage({ runtime, project, className = "" }: { runtime: Runtime; 
                     const b = runtime.box(s);
                     const w = b.right - b.left, h = b.top - b.bottom;
                     return (
-                        <div key={s.name} className="absolute pointer-events-none" style={{ left: W / 2 + b.left, top: H / 2 - b.top, width: w, height: h }}>
+                        <div
+                            key={s.name}
+                            className="absolute pointer-events-none"
+                            style={{
+                                left: W / 2 + b.left, top: H / 2 - b.top, width: w, height: h,
+                                transform: s.direction !== 90 ? `rotate(${s.direction - 90}deg)` : undefined,
+                                transformOrigin: `${((c.cx ?? c.w / 2) / c.w) * 100}% ${((c.cy ?? c.h / 2) / c.h) * 100}%`,
+                            }}
+                        >
                             {c.src ? (
                                 <img src={c.src} alt={s.name} draggable={false} className="h-full w-full" />
                             ) : (

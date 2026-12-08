@@ -22,9 +22,10 @@ export interface EditorApi {
 export const EditorCtx = createContext<EditorApi | null>(null);
 const useEditor = () => useContext(EditorCtx)!;
 
-export function BlockList({ blocks }: { blocks: Block[] }) {
+export function BlockList({ blocks, ghost }: { blocks: Block[]; ghost?: string }) {
     return (
         <div className="flex flex-col items-start">
+            {ghost && <div className="drop-ghost" data-drop={ghost} />}
             {blocks.map((b) => <BlockView key={b.id} block={b} />)}
         </div>
     );
@@ -37,7 +38,8 @@ export function BlockView({ block }: { block: Block }) {
     const color = CAT_COLOR[def.cat];
     const faded = ed.dragging.has(block.id) ? "opacity-40" : "";
     const drop = (key: string) => (ed.palette ? {} : { "data-drop": key });
-    const hot = (key: string) => (!ed.palette && ed.hot === key ? "drop-hot" : "");
+    const hot = (key: string) => (!ed.palette && ed.hot === key ? "shape-hot" : "");
+    const ghostAfter = !ed.palette && ed.hot === `after:${block.id}`;
 
     const onDown = (e: React.PointerEvent) => {
         if ((e.target as HTMLElement).closest("input,select")) return;
@@ -65,45 +67,50 @@ export function BlockView({ block }: { block: Block }) {
     if (def.shape === "c" || def.shape === "c2") {
         return (
             <div className={`flex flex-col ${faded}`} onPointerDown={onDown}>
-                <div {...drop(`inside:${block.id}:body`)} className={`blk rounded-b-none flex flex-wrap items-center gap-1.5 px-3 py-1.5 cursor-grab ${hot(`inside:${block.id}:body`)}`} style={{ background: color }}>
+                <div {...drop(`inside:${block.id}:body`)} className={`blk shape-c-top rounded-b-none flex flex-nowrap items-center gap-1.5 px-3 py-1.5 cursor-grab ${hot(`inside:${block.id}:body`)}`} style={{ background: color }}>
                     <Label block={block} def={def} />
                 </div>
                 <div className="flex">
                     <div className="w-3.5 shrink-0" style={{ background: color }} />
-                    <div className="min-h-7 min-w-24 py-0.5"><BlockList blocks={block.body ?? []} /></div>
+                    <div className="min-h-8 min-w-24"><BlockList blocks={block.body ?? []} ghost={!ed.palette && ed.hot === `inside:${block.id}:body` ? ed.hot : undefined} /></div>
                 </div>
                 {def.shape === "c2" && (
                     <>
-                        <div {...drop(`inside:${block.id}:body2`)} className={`blk rounded-none px-3 py-1 cursor-grab ${hot(`inside:${block.id}:body2`)}`} style={{ background: color }}>
+                        <div {...drop(`inside:${block.id}:body2`)} className={`blk shape-c-mid rounded-none px-3 py-1 cursor-grab ${hot(`inside:${block.id}:body2`)}`} style={{ background: color }}>
                             {def.label2}
                         </div>
                         <div className="flex">
                             <div className="w-3.5 shrink-0" style={{ background: color }} />
-                            <div className="min-h-7 min-w-24 py-0.5"><BlockList blocks={block.body2 ?? []} /></div>
+                            <div className="min-h-8 min-w-24"><BlockList blocks={block.body2 ?? []} ghost={!ed.palette && ed.hot === `inside:${block.id}:body2` ? ed.hot : undefined} /></div>
                         </div>
                     </>
                 )}
                 <div
                     {...(def.capBottom ? {} : drop(`after:${block.id}`))}
-                    className={`blk rounded-t-none h-5 w-32 flex items-center justify-end pr-2 ${hot(`after:${block.id}`)}`}
+                    className={`blk rounded-t-none h-5 w-32 flex items-center justify-end pr-2 ${def.capBottom ? "shape-c-bottom-cap" : "shape-c-bottom"} ${hot(`after:${block.id}`)}`}
                     style={{ background: color }}
                 >
                     {def.capBottom && <RotateCw className="size-3.5" />}
                 </div>
+                {ghostAfter && <div className="drop-ghost" data-drop={`after:${block.id}`} />}
             </div>
         );
     }
 
     const isHat = def.shape === "hat";
+    const shape = isHat ? "shape-hat" : def.shape === "cap" ? "shape-cap" : "shape-stack";
     return (
-        <div
-            onPointerDown={onDown}
-            {...(def.shape === "cap" ? {} : drop(`after:${block.id}`))}
-            className={`blk ${isHat ? "blk-hat pt-3 pb-2 min-w-36" : "py-1.5"} flex flex-wrap items-center gap-1.5 px-3 cursor-grab ${faded} ${hot(`after:${block.id}`)}`}
-            style={{ background: color }}
-        >
-            <Label block={block} def={def} />
-        </div>
+        <>
+            <div
+                onPointerDown={onDown}
+                {...(def.shape === "cap" ? {} : drop(`after:${block.id}`))}
+                className={`blk ${shape} ${isHat ? "blk-hat pt-3 pb-2 min-w-36" : "py-1.5 min-w-16"} flex flex-nowrap items-center gap-1.5 px-3 cursor-grab ${faded} ${hot(`after:${block.id}`)}`}
+                style={{ background: color }}
+            >
+                <Label block={block} def={def} />
+            </div>
+            {ghostAfter && <div className="drop-ghost" data-drop={`after:${block.id}`} />}
+        </>
     );
 }
 

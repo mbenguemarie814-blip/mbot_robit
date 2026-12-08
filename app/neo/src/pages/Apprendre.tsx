@@ -15,9 +15,14 @@ export function Apprendre() {
     const equipe = useEquipe();
     const current = equipe.seance;
     const [selected, setSelected] = useState(current);
+    const pick = (n: number) => {
+        setSelected(n);
+        requestAnimationFrame(() => document.getElementById("seance-card")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    };
     const scroller = useRef<HTMLDivElement>(null);
     const s = seance(selected);
-    const unlocked = (n: number) => n <= current || equipe.enseignant;
+    const state: "done" | "now" | "later" = s.n < current ? "done" : s.n === current ? "now" : "later";
+    const unlocked = (n: number) => n <= current;
 
     useEffect(() => {
         const el = scroller.current;
@@ -66,13 +71,13 @@ export function Apprendre() {
                         return (
                             <div key={se.n} className="absolute" style={{ left: `${left}%`, top: pts[i].y, transform: "translate(-50%, -50%)" }}>
                                 <button
-                                    onClick={() => open && setSelected(se.n)}
+                                    onClick={() => pick(se.n)}
                                     aria-label={`Séance ${se.n} : ${se.step}`}
                                     className={`press relative grid place-items-center rounded-full font-black shadow-[0_5px_0_rgb(0_0_0/0.15)] ${isCur ? "size-[72px] bg-tile-yellow text-3xl text-amber-950 ring-4 ring-amber-400 ring-offset-4 ring-offset-amber-50" : done ? "size-14 bg-green-500 text-white" : "size-14 bg-stone-200 text-stone-500"} ${selected === se.n && !isCur ? "ring-4 ring-tile-blue" : ""}`}
                                 >
-                                    {done ? <Check className="size-7" strokeWidth={3.5} /> : isCur ? se.n : open ? se.n : <Lock className="size-6" />}
+                                    {done ? <Check className="size-7" strokeWidth={3.5} /> : isCur ? se.n : <Lock className="size-6" />}
                                 </button>
-                                <span className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-black ${left < 50 ? "right-full mr-3" : "left-full ml-3"} ${open ? "text-ink" : "text-stone-400"}`}>
+                                <span onClick={() => pick(se.n)} className={`absolute top-1/2 -translate-y-1/2 cursor-pointer whitespace-nowrap text-sm font-black ${left < 50 ? "right-full mr-3" : "left-full ml-3"} ${open ? "text-ink" : "text-stone-400"}`}>
                                     {se.step}
                                 </span>
                                 {isCur && (
@@ -87,48 +92,49 @@ export function Apprendre() {
                 </div>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-[0_8px_30px_-12px_rgb(30_58_95/0.25)]">
+            <div id="seance-card" className="flex scroll-mb-4 flex-col gap-3 rounded-3xl bg-white p-5 shadow-[0_8px_30px_-12px_rgb(30_58_95/0.25)]">
                 <div className="flex items-center gap-2">
                     <span className="rounded-lg bg-orange-700 px-2.5 py-0.5 text-sm font-black text-white">Séance {s.n}</span>
-                    <span className="text-sm font-bold text-ink-soft">
-                        {s.n === current ? "C'est maintenant !" : s.n < current ? "Déjà faite" : s.ready ? "Plus tard" : "À venir"}
-                    </span>
+                    <span className="text-sm font-bold text-ink-soft">{state === "done" ? "Terminée" : state === "now" ? "C'est maintenant !" : "Bientôt"}</span>
                 </div>
                 <h2 className="text-2xl font-black">{s.title}</h2>
-                {s.idee && <p className="font-bold text-ink-soft">{s.idee}</p>}
-                {s.jardin && <ProjectRow theme="jardin" title={s.jardin.title} id={s.jardin.project} />}
-                {s.poubelle && <ProjectRow theme="poubelle" title={s.poubelle.title} id={s.poubelle.project} />}
-                {!s.jardin && s.n === 1 && (
-                    <p className="font-semibold">On découvre Néo, le jardin et la poubelle intelligents, et le robot qu'on va programmer.</p>
+                <ProjectRow theme="jardin" title={s.jardin.title} id={s.jardin.project} locked={state === "later"} />
+                <ProjectRow theme="poubelle" title={s.poubelle.title} id={s.poubelle.project} locked={state === "later"} />
+                <p className="text-sm font-bold text-ink-soft">
+                    Le mot à retenir : <span className="ml-1 rounded-full bg-violet-100 px-3 py-1 text-violet-800">{s.mot}</span>
+                </p>
+                {state === "later" ? (
+                    <BigButton disabled color="bg-stone-200 text-stone-500">Disponible bientôt</BigButton>
+                ) : (
+                    <BigButton
+                        color={state === "now" ? "bg-tile-yellow text-amber-950" : "bg-tile-green text-white"}
+                        onClick={() => {
+                            const id = s.jardin.project ?? s.poubelle.project;
+                            go(id ? { page: "coder", id } : { page: "commencer" });
+                        }}
+                    >
+                        {state === "now" ? "Commencer la séance" : "Revoir la séance"}
+                    </BigButton>
                 )}
-                {s.mot && (
-                    <p className="text-sm font-bold text-ink-soft">
-                        Le mot à retenir : <span className="ml-1 rounded-full bg-violet-100 px-3 py-1 text-violet-800">{s.mot}</span>
-                    </p>
-                )}
-                {s.jardin?.project && (
-                    <BigButton onClick={() => go({ page: "coder", id: s.jardin!.project! })}>Commencer la séance</BigButton>
-                )}
-                {s.n === 1 && <BigButton onClick={() => go({ page: "commencer" })}>Rencontrer Néo</BigButton>}
             </div>
         </Page>
     );
 }
 
-function ProjectRow({ theme, title, id }: { theme: "jardin" | "poubelle"; title: string; id?: string }) {
+function ProjectRow({ theme, title, id, locked }: { theme: "jardin" | "poubelle"; title: string; id?: string; locked: boolean }) {
     const jardin = theme === "jardin";
+    const canOpen = !!id && !locked;
     return (
         <button
-            disabled={!id}
-            onClick={() => id && go({ page: "coder", id })}
-            className={`press flex items-center gap-3 rounded-2xl px-4 py-3 text-left ${jardin ? "bg-green-50" : "bg-blue-50"} disabled:cursor-default disabled:opacity-70`}
+            disabled={!canOpen}
+            onClick={() => canOpen && go({ page: "coder", id: id! })}
+            className={`press flex items-center gap-3 rounded-2xl px-4 py-3 text-left ${jardin ? "bg-green-50" : "bg-blue-50"} disabled:cursor-default`}
         >
-            <span className="text-3xl">{jardin ? "🪴" : "🗑️"}</span>
+            <img src={jardin ? "/assets/costumes/plante-joyeuse.svg" : "/assets/costumes/poubelle-fermee.svg"} alt="" className="size-10 shrink-0 object-contain" />
             <span>
                 <span className={`block text-sm font-extrabold ${jardin ? "text-green-700" : "text-blue-700"}`}>{jardin ? "Jardin" : "Poubelle"}</span>
                 <span className="font-black">{title}</span>
             </span>
-            {!id && <span className="ml-auto text-xs font-bold text-ink-soft">à venir</span>}
         </button>
     );
 }

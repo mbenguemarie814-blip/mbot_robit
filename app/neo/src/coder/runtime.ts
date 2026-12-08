@@ -12,6 +12,8 @@ export interface SpriteState {
     x: number;
     y: number;
     size: number;
+    /** Direction Scratch : 90 = vers la droite, 0 = vers le haut. */
+    direction: number;
     visible: boolean;
     draggable: boolean;
     say: string | null;
@@ -80,7 +82,7 @@ export class Runtime {
 
     private freshSprite(def: SpriteDef): SpriteState {
         return {
-            name: def.name, def, costume: def.costume, x: def.x, y: def.y, size: def.size,
+            name: def.name, def, costume: def.costume, x: def.x, y: def.y, size: def.size, direction: 90,
             visible: def.visible, draggable: !!def.draggable, say: null, sayToken: 0,
         };
     }
@@ -219,6 +221,15 @@ export class Runtime {
             case "broadcastWait": await this.startHats((h) => h.op === "whenReceive" && String(h.args.msg) === String(a("msg"))); this.check(ctx); return;
 
             // Mouvement
+            case "move": {
+                const r = (s.direction * Math.PI) / 180, n = num(a("n"));
+                s.x += n * Math.sin(r); s.y += n * Math.cos(r);
+                this.changed();
+                return;
+            }
+            case "turnRight": s.direction = wrapDir(s.direction + num(a("deg"))); this.changed(); return;
+            case "turnLeft": s.direction = wrapDir(s.direction - num(a("deg"))); this.changed(); return;
+            case "pointDir": s.direction = wrapDir(num(a("deg"))); this.changed(); return;
             case "goto": s.x = num(a("x")); s.y = num(a("y")); this.changed(); return;
             case "changeX": s.x += num(a("d")); this.changed(); return;
             case "changeY": s.y += num(a("d")); this.changed(); return;
@@ -414,6 +425,12 @@ interface Ctx {
     sprite: SpriteState;
     thread: Thread;
     gen: number;
+}
+
+/** Direction ramenée entre -179 et 180, comme Scratch. */
+function wrapDir(d: number) {
+    const r = ((d + 179) % 360 + 360) % 360 - 179;
+    return r;
 }
 
 /** Comparaison à la Scratch : en nombres si possible, sinon en texte sans majuscules. */

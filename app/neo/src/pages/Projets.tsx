@@ -129,7 +129,7 @@ function ComingSoon({ theme }: { theme: "jardin" | "poubelle" }) {
             <div className="flex flex-col gap-2 p-4">
                 <div className="flex items-center gap-2"><ThemeBadge theme={theme} /><span className="font-bold text-ink-soft">Séance 5</span></div>
                 <h2 className="text-base font-black leading-tight text-ink-soft sm:text-xl">
-                    {theme === "jardin" ? "Mesurer l'humidité" : "Le moteur du couvercle"}
+                    {theme === "jardin" ? "Mesurer l'humidité" : "Découvrir le servomoteur"}
                 </h2>
                 <p className="rounded-2xl bg-slate-100 py-3 text-center font-black text-ink-soft">À venir</p>
             </div>

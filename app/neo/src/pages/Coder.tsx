@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookCheck, Check, Flag, Octagon, Plus, RotateCcw, Save, Trash2, X } from "lucide-react";
-import { BackButton } from "@/components/ui";
+import { BackButton, RotateHint } from "@/components/ui";
 import { BlockView, EditorCtx, type EditorApi } from "@/coder/Blocks";
 import { ALL_DEFS, CATEGORIES, argKinds, isValueShape, type BlockDef, type Category } from "@/coder/catalog";
 import { cleanScripts, cloneWithNewIds, collectIds, findBlock, locate, uid, type Block, type Costume, type Project, type SpriteDef } from "@/coder/model";
@@ -35,6 +35,7 @@ function Editor({ initial }: { initial: Project }) {
     const [cat, setCat] = useState<Category>("events");
     const [flash, setFlash] = useState<string | null>(null);
     const [library, setLibrary] = useState(false);
+    const [zoom, setZoom] = useState(1);
     const runtime = useMemo(() => new Runtime(initial), [initial]);
     const first = useRef(true);
 
@@ -177,6 +178,7 @@ function Editor({ initial }: { initial: Project }) {
                         </button>
                     </div>
                 </header>
+                <RotateHint />
 
                 <div className="grid flex-1 gap-3 lg:min-h-0 lg:grid-cols-[76px_210px_minmax(0,1fr)_minmax(300px,34%)]">
                     {/* Scène + sprites (en premier sur téléphone) */}
@@ -234,7 +236,7 @@ function Editor({ initial }: { initial: Project }) {
                     {/* Zone de code */}
                     <section
                         data-drop="workspace"
-                        className="order-4 min-h-80 overflow-auto rounded-2xl bg-white p-4 shadow-sm lg:order-3 lg:min-h-0"
+                        className="relative order-4 flex min-h-80 flex-col overflow-auto rounded-2xl bg-white p-4 shadow-sm lg:order-3 lg:min-h-0"
                         style={{ backgroundImage: "radial-gradient(#d7dee8 1px, transparent 1px)", backgroundSize: "18px 18px" }}
                     >
                         {sprite.scripts.length === 0 && (
@@ -246,12 +248,16 @@ function Editor({ initial }: { initial: Project }) {
                                 </p>
                             </div>
                         )}
-                        <div data-drop="workspace" className="flex flex-col items-start gap-6">
+                        <div data-drop="workspace" className="flex flex-1 flex-col items-start gap-6" style={{ zoom }}>
                             {sprite.scripts.map((s) => (
                                 <div key={s.id} className="flex flex-col items-start drop-shadow-sm">
                                     {s.blocks.map((b) => <BlockView key={b.id} block={b} />)}
                                 </div>
                             ))}
+                        </div>
+                        <div className="pointer-events-none sticky bottom-0 flex justify-end gap-2">
+                            <button title="Zoom arrière" aria-label="Zoom arrière" onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))} className="press pointer-events-auto grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-xl font-black shadow">−</button>
+                            <button title="Zoom avant" aria-label="Zoom avant" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.15).toFixed(2)))} className="press pointer-events-auto grid size-10 place-items-center rounded-full border border-slate-200 bg-white text-xl font-black shadow">+</button>
                         </div>
                     </section>
                 </div>

@@ -49,11 +49,15 @@ const defs: BlockDef[] = [
     { op: "broadcastWait", cat: "events", shape: "stack", label: "envoyer à tous [msg:msg] et attendre", defaults: { msg: "main" } },
 
     // Mouvement
+    { op: "move", cat: "motion", shape: "stack", label: "avancer de [n:num] pas", defaults: { n: "10" } },
+    { op: "turnRight", cat: "motion", shape: "stack", label: "tourner ↻ de [deg:num] degrés", defaults: { deg: "15" } },
+    { op: "turnLeft", cat: "motion", shape: "stack", label: "tourner ↺ de [deg:num] degrés", defaults: { deg: "15" } },
+    { op: "pointDir", cat: "motion", shape: "stack", label: "s'orienter à [deg:num] degrés", defaults: { deg: "90" } },
     { op: "goto", cat: "motion", shape: "stack", label: "aller à x: [x:num] y: [y:num]", defaults: { x: "0", y: "0" } },
     { op: "glide", cat: "motion", shape: "stack", label: "glisser en [secs:num] secondes à x: [x:num] y: [y:num]", defaults: { secs: "1", x: "0", y: "0" } },
     { op: "changeX", cat: "motion", shape: "stack", label: "ajouter [d:num] à x", defaults: { d: "10" } },
     { op: "changeY", cat: "motion", shape: "stack", label: "ajouter [d:num] à y", defaults: { d: "10" } },
-    { op: "setDrag", cat: "motion", shape: "stack", label: "mettre mode de glissement à [mode:drag]", defaults: { mode: "glissable" } },
+    { op: "setDrag", cat: "sensing", shape: "stack", label: "mettre mode de glissement à [mode:drag]", defaults: { mode: "glissable" } },
     { op: "xPos", cat: "motion", shape: "reporter", label: "abscisse x" },
     { op: "yPos", cat: "motion", shape: "reporter", label: "ordonnée y" },
 

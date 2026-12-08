@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { back } from "@/lib/router";
 
@@ -56,4 +56,24 @@ export function ThemeBadge({ theme }: { theme: "jardin" | "poubelle" | "libre" }
     } as const;
     const label = { jardin: "Jardin", poubelle: "Poubelle", libre: "Libre" }[theme];
     return <span className={`rounded-lg px-2.5 py-0.5 text-sm font-extrabold ${styles[theme]}`}>{label}</span>;
+}
+
+/** Sur téléphone tenu debout : conseille de le tourner (Coder et Contrôler se tiennent à l'horizontale). */
+export function RotateHint() {
+    const [hidden, setHidden] = useState(false);
+    const [portrait, setPortrait] = useState(() => window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches);
+    useEffect(() => {
+        const mq = window.matchMedia("(orientation: portrait) and (max-width: 700px)");
+        const on = () => setPortrait(mq.matches);
+        mq.addEventListener("change", on);
+        return () => mq.removeEventListener("change", on);
+    }, []);
+    if (!portrait || hidden) return null;
+    return (
+        <div className="flex items-center gap-3 rounded-2xl bg-amber-100 px-4 py-2 text-sm font-bold text-amber-900">
+            <span className="text-2xl">📱↻</span>
+            <span>Tourne ton téléphone à l'horizontale : tu auras plus de place.</span>
+            <button onClick={() => setHidden(true)} className="ml-auto rounded-full bg-white px-3 py-1 text-xs font-black">OK</button>
+        </div>
+    );
 }

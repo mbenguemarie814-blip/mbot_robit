@@ -2,8 +2,8 @@
 // La liaison (Bluetooth, WiFi, USB) et la détection viennent de robot-pilot :
 // src/lib/robot-connection.ts et src/lib/robot/.
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Bluetooth, Lightbulb, Loader2, Music2, Octagon, Usb, Wifi } from "lucide-react";
+import { useState } from "react";
+import { Bluetooth, Loader2, Usb, Wifi } from "lucide-react";
 import { BigButton, Card, Neo, Page } from "@/components/ui";
 import { useRobot, type ConnectionMode } from "@/hooks/use-robot";
 import { go } from "@/lib/router";
@@ -102,6 +102,12 @@ export function Connecter() {
                     {busy && mode === "wifi" ? "Connexion…" : "Se connecter en WiFi"}
                 </BigButton>
                 {host === "192.168.4.1" && <p className="text-sm font-semibold text-ink-soft">Va d'abord dans les réglages WiFi et choisis « Robotik-ESP32 » (mot de passe robot1234).</p>}
+                {window.location.protocol === "https:" && (
+                    <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm font-bold text-amber-900">
+                        Attention : sur la version en ligne (https), le navigateur bloque souvent le WiFi du robot.
+                        Si ça ne marche pas, utilise le Bluetooth ou le câble USB, ou ouvre l'app sur l'ordinateur de la classe.
+                    </p>
+                )}
             </Card>
 
             <Card className="flex flex-col gap-3">
@@ -117,106 +123,5 @@ export function Connecter() {
                 </BigButton>
             </Card>
         </Page>
-    );
-}
-
-export function Controler() {
-    const r = useRobot();
-    const [speed, setSpeed] = useState(80);
-    const [led, setLed] = useState(false);
-    const caps = r.robot?.caps ?? [];
-    const held = useRef<string | null>(null);
-
-    const press = (dir: "F" | "B" | "L" | "R") => { held.current = dir; r.send({ cmd: "DIR", dir }); };
-    const release = () => { if (held.current) { held.current = null; r.send({ cmd: "DIR", dir: "S" }); } };
-
-    // Les flèches du clavier marchent aussi
-    useEffect(() => {
-        if (!r.isConnected) return;
-        const keys: Record<string, "F" | "B" | "L" | "R"> = { ArrowUp: "F", ArrowDown: "B", ArrowLeft: "L", ArrowRight: "R" };
-        const down = (e: KeyboardEvent) => { const d = keys[e.key]; if (d && !e.repeat) { e.preventDefault(); press(d); } if (e.key === " ") r.send({ cmd: "STOP" }); };
-        const up = (e: KeyboardEvent) => { if (keys[e.key]) release(); };
-        window.addEventListener("keydown", down);
-        window.addEventListener("keyup", up);
-        return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [r.isConnected]);
-
-    if (!r.isConnected) {
-        return (
-            <Page title="Contrôler">
-                <Card className="flex flex-col items-center gap-3 text-center">
-                    <Neo className="size-32" />
-                    <p className="text-xl font-black">Le robot n'est pas encore relié.</p>
-                    <p className="font-bold text-ink-soft">Connecte-le d'abord, puis reviens ici pour le piloter.</p>
-                </Card>
-                <BigButton color="bg-tile-teal text-white" onClick={() => go({ page: "connecter" })}>Connecter le robot</BigButton>
-            </Page>
-        );
-    }
-
-    return (
-        <Page title="Contrôler" right={<span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">{r.robot?.nickname ?? r.robot?.name}</span>}>
-            <Card className="flex flex-col items-center gap-2">
-                <div className="grid grid-cols-3 gap-3">
-                    <span />
-                    <Pad icon={ArrowUp} label="Avancer" onPress={() => press("F")} onRelease={release} />
-                    <span />
-                    <Pad icon={ArrowLeft} label="Gauche" onPress={() => press("L")} onRelease={release} />
-                    <button onClick={() => r.send({ cmd: "STOP" })} aria-label="Stop" className="press grid size-24 place-items-center rounded-3xl bg-red-500 text-white shadow-[0_6px_0_#b91c1c]">
-                        <Octagon className="size-10 fill-white" />
-                    </button>
-                    <Pad icon={ArrowRight} label="Droite" onPress={() => press("R")} onRelease={release} />
-                    <span />
-                    <Pad icon={ArrowDown} label="Reculer" onPress={() => press("B")} onRelease={release} />
-                    <span />
-                </div>
-                <p className="mt-1 text-sm font-bold text-ink-soft">Garde le doigt appuyé pour rouler, lâche pour t'arrêter.</p>
-            </Card>
-
-            <Card className="flex flex-col gap-2">
-                <div className="flex items-center justify-between font-black"><span>Vitesse</span><span>{speed} %</span></div>
-                <input
-                    type="range" min={20} max={100} step={5} value={speed}
-                    className="w-full accent-tile-green"
-                    onChange={(e) => { const v = Number(e.target.value); setSpeed(v); r.send({ cmd: "SPD", value: v }); }}
-                />
-            </Card>
-
-            <div className="grid grid-cols-2 gap-3">
-                {(caps.includes("led") || caps.includes("led-color")) && (
-                    <BigButton color={led ? "bg-tile-yellow text-amber-950" : "bg-white text-ink"} onClick={() => { r.send({ cmd: "LED", on: !led, color: "#00ff66" }); setLed(!led); }}>
-                        <span className="flex items-center justify-center gap-2"><Lightbulb className="size-5" /> LED {led ? "allumée" : "éteinte"}</span>
-                    </BigButton>
-                )}
-                {caps.includes("dance") && (
-                    <BigButton color="bg-tile-pink text-white" onClick={() => r.send({ cmd: "DANCE" })}>
-                        <span className="flex items-center justify-center gap-2"><Music2 className="size-5" /> Danser</span>
-                    </BigButton>
-                )}
-            </div>
-
-            {r.telemetry.distance !== undefined && (
-                <Card className="flex items-center justify-between font-black">
-                    <span>Distance devant le robot</span>
-                    <span className="text-2xl">{r.telemetry.distance < 0 ? "—" : `${r.telemetry.distance} cm`}</span>
-                </Card>
-            )}
-        </Page>
-    );
-}
-
-function Pad({ icon: Icon, label, onPress, onRelease }: { icon: typeof ArrowUp; label: string; onPress: () => void; onRelease: () => void }) {
-    return (
-        <button
-            aria-label={label}
-            onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); onPress(); }}
-            onPointerUp={onRelease}
-            onPointerCancel={onRelease}
-            onContextMenu={(e) => e.preventDefault()}
-            className="press grid size-24 touch-none place-items-center rounded-3xl bg-tile-blue text-white shadow-[0_6px_0_#1e40af] active:bg-blue-700"
-        >
-            <Icon className="size-11" strokeWidth={3} />
-        </button>
     );
 }
