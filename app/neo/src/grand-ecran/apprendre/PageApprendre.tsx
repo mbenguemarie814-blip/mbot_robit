@@ -8,7 +8,6 @@ import { useEquipe } from "@/lib/store";
 import { DUREE_SEANCE, ETAPES, SEANCES_GE, seanceGE, type SeanceGE, type Theme } from "../donnees/seances";
 import { etatSeance, useEtapesFaites, useProgression, type EtatSeance } from "../progression";
 import { useOuvrirProjet } from "../projets";
-import { aller } from "../navigation";
 import { parler, peutParler } from "../parler";
 
 /** Ce que l'élève fait à chaque étape (texte d'interface, pas du contenu de séance). */
@@ -277,21 +276,6 @@ function MotARetenir({ seance }: { seance: SeanceGE }) {
                 <span className="text-[15px] font-extrabold text-white/85">🔒 Il arrive avec la séance.</span>
             )}
         </section>
-    );
-}
-
-/** En attendant le lecteur de séance (prochaine étape du chantier). */
-export function LecteurBientot({ n, etape }: { n: number; etape: string }) {
-    const e = ETAPES.find((x) => x.id === etape) ?? ETAPES[0];
-    return (
-        <div className="grid h-full place-items-center pb-6">
-            <div className="flex flex-col items-center gap-4 rounded-[28px] bg-white px-10 py-8 text-center shadow-[0_14px_30px_rgb(27_58_92/0.10)]">
-                <img src="/assets/grand-ecran/neo-question.png" alt="" className="h-40 object-contain" />
-                <p className="m-0 text-2xl font-black">Séance {n} · {e.icone} {e.nom}</p>
-                <p className="m-0 font-bold text-[#5B6F86]">Le lecteur de séance arrive à la prochaine étape.</p>
-                <button onClick={() => aller({ page: "apprendre" })} className="ge-btn h-12 rounded-full bg-[#FACC15] px-6 font-black text-[#3A2400] shadow-[0_6px_0_#D9A400]">← Mon parcours</button>
-            </div>
-        </div>
     );
 }
 

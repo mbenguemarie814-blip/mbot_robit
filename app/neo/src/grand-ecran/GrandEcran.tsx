@@ -7,7 +7,10 @@ import type { Route } from "@/lib/router";
 import { EnTete } from "./EnTete";
 import { AccueilGE } from "./Accueil";
 import { Decor } from "./Decor";
-import { LecteurBientot, PageApprendre } from "./apprendre/PageApprendre";
+import { PageApprendre } from "./apprendre/PageApprendre";
+import { Lecteur } from "./lecteur/Lecteur";
+import { ETAPES, seanceGE, type EtapeId } from "./donnees/seances";
+import { useEquipe } from "@/lib/store";
 
 /** #/apprendre/<séance>/<étape> : les parties après « apprendre » (l'app téléphone les ignore). */
 function sousAdresse(): { n?: number; etape?: string } {
@@ -28,10 +31,7 @@ export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
                 {route.page === "accueil" ? (
                     <AccueilGE />
                 ) : route.page === "apprendre" ? (
-                    (() => {
-                        const { n, etape } = sousAdresse();
-                        return n && etape ? <LecteurBientot n={n} etape={etape} /> : <PageApprendre n={n} />;
-                    })()
+                    <RouteApprendre />
                 ) : (
                     // En attendant leur version grand écran : la page téléphone,
                     // inchangée, au centre dans un cadre arrondi. Coder et
@@ -47,4 +47,15 @@ export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
             </main>
         </div>
     );
+}
+
+/** Page Apprendre, ou lecteur de séance si l'adresse donne une étape
+ *  (seulement pour une séance écrite dans le JSON et déjà ouverte). */
+function RouteApprendre() {
+    const equipe = useEquipe();
+    const { n, etape } = sousAdresse();
+    const seance = n ? seanceGE(n) : undefined;
+    const ok = seance?.contenu && seance.n <= equipe.seance && ETAPES.some((e) => e.id === etape);
+    if (seance?.contenu && ok) return <Lecteur seance={seance} etape={etape as EtapeId} contenu={seance.contenu} />;
+    return <PageApprendre n={n} />;
 }
