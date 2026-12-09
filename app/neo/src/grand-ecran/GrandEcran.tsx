@@ -7,6 +7,14 @@ import type { Route } from "@/lib/router";
 import { EnTete } from "./EnTete";
 import { AccueilGE } from "./Accueil";
 import { Decor } from "./Decor";
+import { LecteurBientot, PageApprendre } from "./apprendre/PageApprendre";
+
+/** #/apprendre/<séance>/<étape> : les parties après « apprendre » (l'app téléphone les ignore). */
+function sousAdresse(): { n?: number; etape?: string } {
+    const [, n, etape] = window.location.hash.replace(/^#\/?/, "").split("/");
+    const num = Number(n);
+    return { n: Number.isInteger(num) && num >= 1 && num <= 12 ? num : undefined, etape: etape || undefined };
+}
 
 /** Pages téléphone affichées sur toute la largeur du cadre. */
 const PLEINE_LARGEUR = new Set<Route["page"]>(["coder", "controler"]);
@@ -19,6 +27,11 @@ export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
             <main className="relative z-10 min-h-0 flex-1 px-6 lg:px-12">
                 {route.page === "accueil" ? (
                     <AccueilGE />
+                ) : route.page === "apprendre" ? (
+                    (() => {
+                        const { n, etape } = sousAdresse();
+                        return n && etape ? <LecteurBientot n={n} etape={etape} /> : <PageApprendre n={n} />;
+                    })()
                 ) : (
                     // En attendant leur version grand écran : la page téléphone,
                     // inchangée, au centre dans un cadre arrondi. Coder et

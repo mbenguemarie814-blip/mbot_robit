@@ -1,93 +1,86 @@
-// ─── Les 12 séances, pour la version grand écran ────────────────────────────
-// Thèmes, projets et mots à retenir : tableau de la fiche « App Néo – Coder,
-// Apprendre et Contrôler expliqués ». Les objectifs sont un premier jet à
-// relire par l'enseignant.
-// `projet` = identifiant du projet Scratch de l'app (séances 2 à 4).
+// ─── Les séances, pour la version grand écran ───────────────────────────────
+// SOURCE UNIQUE DU CONTENU : seances.json (histoires, objectifs, vidéo, leçon,
+// activité, quiz, mission, bilan, mot à retenir, badge). Pour ajouter les
+// séances 7 à 12, il suffit de les écrire dans seances.json : elles
+// s'afficheront sans changer le code.
+//
+// Ce fichier ne garde que ce qui sert à la navigation : le nom court des
+// 12 séances (Mon parcours) et le lien vers les kits Scratch de l'app.
+
+import contenu from "./seances.json";
+
+// ── Forme du JSON ───────────────────────────────────────────────────────────
+
+export type EtapeId = "intro" | "video" | "lecon" | "act" | "quiz" | "mission" | "bilan";
+export type Theme = "jardin" | "poubelle";
+
+export interface EtapeDef { id: EtapeId; nom: string; icone: string; duree: string; conseilNeo: string }
+
+export type Activite =
+    | { type: "classer"; titre: string; categories: { id: string; nom: string; couleur: string }[]; cartes: { icone: string; nom: string; categorie: string }[] }
+    | { type: "ordonner"; titre: string; blocsDansLOrdre: string[] };
+
+export interface ContenuProjet {
+    intro: { histoire: string; mission: string; objectifs: string[] };
+    video: { titre: string; aRegarder: string[] };
+    lecon: { icone: string; titre: string; texte: string }[];
+    activite: Activite;
+    quiz: { question: string; choix: string[]; bonneReponse: number; explication: string }[];
+    mission: { titre: string; icone: string; outil: string; bouton: string; etapes: string[] };
+    bilan: string[];
+}
+
+export interface ContenuSeance {
+    numero: number;
+    titre: string;
+    motARetenir: string;
+    definition: string;
+    prochaine: string;
+    badge: { icone: string; nom: string };
+    projets: Record<Theme, ContenuProjet>;
+}
+
+const data = contenu as unknown as { etapes: EtapeDef[]; seances: ContenuSeance[] };
+
+export const ETAPES: EtapeDef[] = data.etapes;
+
+/** Le contenu d'une séance, s'il est écrit dans le JSON. */
+export const contenuSeance = (n: number): ContenuSeance | undefined => data.seances.find((s) => s.numero === n);
+
+/** Durée totale d'une séance (somme des étapes, ex. « 50 min »). */
+export const DUREE_SEANCE = ETAPES.reduce((t, e) => t + (parseInt(e.duree) || 0), 0);
+
+// ── Les 12 séances du parcours ──────────────────────────────────────────────
 
 export interface SeanceGE {
     n: number;
-    /** Nom court (bouton « Reprendre », chemin des séances). */
+    /** Nom court (Mon parcours, bouton « Reprendre »). */
     court: string;
     titre: string;
-    objectifs: string[];
-    jardin: { titre: string; projet?: string };
-    poubelle: { titre: string; projet?: string };
-    mot: string;
+    /** Kits Scratch déjà dans l'app (identifiants de src/data/projects.ts). */
+    kits: Partial<Record<Theme, string>>;
+    contenu?: ContenuSeance;
 }
 
-export const SEANCES_GE: SeanceGE[] = [
-    {
-        n: 1, court: "Découverte", titre: "La découverte", mot: "besoin",
-        objectifs: ["Découvrir le projet et le robot Néo", "Comprendre à quel besoin répond un objet intelligent"],
-        jardin: { titre: "Découvrir le jardin intelligent" },
-        poubelle: { titre: "Déchets et tri" },
-    },
-    {
-        n: 2, court: "Scratch", titre: "L'atelier Scratch", mot: "si … alors",
-        objectifs: ["Programmer avec des blocs", "Utiliser « si … alors » pour faire réagir un programme"],
-        jardin: { titre: "La plante qui a soif", projet: "s2-plante-qui-a-soif" },
-        poubelle: { titre: "Le jeu du tri", projet: "s2-jeu-du-tri" },
-    },
-    {
-        n: 3, court: "Capteurs", titre: "Les capteurs", mot: "capteur",
-        objectifs: ["Comprendre ce que mesure un capteur", "Faire réagir le programme à une mesure"],
-        jardin: { titre: "Le capteur d'humidité", projet: "s3-capteur-humidite" },
-        poubelle: { titre: "La poubelle qui s'ouvre toute seule", projet: "s3-poubelle-qui-s-ouvre" },
-    },
-    {
-        n: 4, court: "Circuits", titre: "Circuits et système automatique", mot: "circuit",
-        objectifs: ["Relier un capteur, un programme et un moteur", "Comprendre un système automatique"],
-        jardin: { titre: "Le circuit de la pompe", projet: "s4-circuit-de-la-pompe" },
-        poubelle: { titre: "L'œil, le cerveau et le moteur", projet: "s4-oeil-cerveau-moteur" },
-    },
-    {
-        n: 5, court: "Mesurer", titre: "Mesurer et faire bouger", mot: "mesure",
-        objectifs: ["Lire une mesure et la comparer", "Faire bouger un moteur"],
-        jardin: { titre: "Mesurer l'humidité" },
-        poubelle: { titre: "Découvrir le servomoteur" },
-    },
-    {
-        n: 6, court: "Algorithme", titre: "De la mesure à la décision", mot: "algorithme",
-        objectifs: ["Écrire les étapes d'une décision", "Passer d'une mesure à une action"],
-        jardin: { titre: "Du capteur à la décision" },
-        poubelle: { titre: "L'algorithme d'ouverture" },
-    },
-    {
-        n: 7, court: "Automatiser", titre: "Automatiser", mot: "actionneur",
-        objectifs: ["Commander un actionneur avec un programme", "Faire travailler le système tout seul"],
-        jardin: { titre: "Automatiser l'arrosage" },
-        poubelle: { titre: "Programmer la détection" },
-    },
-    {
-        n: 8, court: "Programmer", titre: "Programmer et construire", mot: "programme",
-        objectifs: ["Écrire le programme complet", "Commencer la construction"],
-        jardin: { titre: "Programmer l'arrosage" },
-        poubelle: { titre: "Construire la poubelle" },
-    },
-    {
-        n: 9, court: "Construire", titre: "Construire le prototype", mot: "prototype",
-        objectifs: ["Assembler et brancher le prototype", "Vérifier chaque branchement"],
-        jardin: { titre: "Assembler le jardin" },
-        poubelle: { titre: "Brancher l'électronique" },
-    },
-    {
-        n: 10, court: "Tester", titre: "Tester et réparer", mot: "test",
-        objectifs: ["Tester le prototype", "Trouver et réparer ce qui ne marche pas"],
-        jardin: { titre: "Tests et diagnostic" },
-        poubelle: { titre: "Tests et résolution de problèmes" },
-    },
-    {
-        n: 11, court: "Améliorer", titre: "Améliorer", mot: "amélioration",
-        objectifs: ["Proposer une amélioration", "Rendre le prototype plus fiable"],
-        jardin: { titre: "Rendre le jardin plus fiable" },
-        poubelle: { titre: "Améliorer et réduire les déchets" },
-    },
-    {
-        n: 12, court: "Présenter", titre: "La grande présentation", mot: "présentation",
-        objectifs: ["Présenter son projet à la classe", "Expliquer comment il fonctionne"],
-        jardin: { titre: "Démonstration devant la classe" },
-        poubelle: { titre: "Présentation finale" },
-    },
+/** Noms courts et titres de secours (séances pas encore écrites dans le JSON). */
+const PARCOURS: { court: string; titre: string; kits?: Partial<Record<Theme, string>> }[] = [
+    { court: "Découverte", titre: "La découverte" },
+    { court: "Scratch", titre: "L'atelier Scratch", kits: { jardin: "s2-plante-qui-a-soif", poubelle: "s2-jeu-du-tri" } },
+    { court: "Capteurs", titre: "Les capteurs", kits: { jardin: "s3-capteur-humidite", poubelle: "s3-poubelle-qui-s-ouvre" } },
+    { court: "Circuits", titre: "Circuits et système automatique", kits: { jardin: "s4-circuit-de-la-pompe", poubelle: "s4-oeil-cerveau-moteur" } },
+    { court: "Mesurer", titre: "Mesurer et faire bouger" },
+    { court: "Décider", titre: "De la mesure à la décision" },
+    { court: "Automatiser", titre: "Automatiser" },
+    { court: "Programmer", titre: "Programmer et construire" },
+    { court: "Prototype", titre: "Construire le prototype" },
+    { court: "Tester", titre: "Tester et réparer" },
+    { court: "Améliorer", titre: "Améliorer" },
+    { court: "Présenter", titre: "La grande présentation" },
 ];
+
+export const SEANCES_GE: SeanceGE[] = PARCOURS.map((p, i) => {
+    const contenu = contenuSeance(i + 1);
+    return { n: i + 1, court: p.court, titre: contenu?.titre ?? p.titre, kits: p.kits ?? {}, contenu };
+});
 
 export const seanceGE = (n: number) => SEANCES_GE.find((s) => s.n === n) ?? SEANCES_GE[0];

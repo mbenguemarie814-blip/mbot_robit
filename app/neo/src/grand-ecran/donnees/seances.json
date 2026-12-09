@@ -1,0 +1,1565 @@
+{
+  "etapes": [
+    {
+      "id": "intro",
+      "nom": "Intro",
+      "icone": "👋",
+      "duree": "3 min",
+      "conseilNeo": "Lis l’histoire avec ton binôme. À la fin, dites ensemble la mission du jour !"
+    },
+    {
+      "id": "video",
+      "nom": "Vidéo",
+      "icone": "🎬",
+      "duree": "7 min",
+      "conseilNeo": "Regarde jusqu’au bout. Tu peux revoir la vidéo autant que tu veux."
+    },
+    {
+      "id": "lecon",
+      "nom": "Leçon",
+      "icone": "📖",
+      "duree": "5 min",
+      "conseilNeo": "Lis les 3 idées. Puis touche 🔊 pour écouter le mot à retenir."
+    },
+    {
+      "id": "act",
+      "nom": "Activité",
+      "icone": "🧩",
+      "duree": "10 min",
+      "conseilNeo": "Pas de panique si tu te trompes : essaie encore !"
+    },
+    {
+      "id": "quiz",
+      "nom": "Quiz",
+      "icone": "❓",
+      "duree": "5 min",
+      "conseilNeo": "Prends ton temps. Si tu te trompes, lis l’explication."
+    },
+    {
+      "id": "mission",
+      "nom": "Mission",
+      "icone": "🚀",
+      "duree": "15 min",
+      "conseilNeo": "Travaillez à deux : l’un fait, l’autre vérifie. Puis échangez !"
+    },
+    {
+      "id": "bilan",
+      "nom": "Bilan",
+      "icone": "🏅",
+      "duree": "5 min",
+      "conseilNeo": "Bravo ! Dis à ton binôme ce que tu as préféré aujourd’hui."
+    }
+  ],
+  "seances": [
+    {
+      "numero": 1,
+      "titre": "La découverte",
+      "motARetenir": "besoin",
+      "definition": "ce qu’il faut pour vivre et grandir",
+      "prochaine": "Séance 2 · L’atelier Scratch",
+      "badge": {
+        "icone": "🧭",
+        "nom": "Explorateur"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Néo vient d’arriver à l’école. Dans le jardin, les plantes sont tristes : certaines ont soif, d’autres manquent de lumière. Néo a besoin de vous, explorateurs !",
+            "mission": "Découvrir ce dont une plante a besoin",
+            "objectifs": [
+              "Observer une plante",
+              "Trouver ses besoins",
+              "Faire la carte des besoins"
+            ]
+          },
+          "video": {
+            "titre": "Néo découvre le jardin et la cour",
+            "aRegarder": [
+              "Comment une plante boit l’eau",
+              "Pourquoi elle a besoin de lumière",
+              "Comment Néo pourrait l’aider"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "💧",
+              "titre": "L’eau",
+              "texte": "La plante boit par ses racines. Sans eau, ses feuilles tombent."
+            },
+            {
+              "icone": "☀️",
+              "titre": "La lumière",
+              "texte": "Grâce au soleil, la plante fabrique sa nourriture."
+            },
+            {
+              "icone": "🌡️",
+              "titre": "La chaleur",
+              "texte": "Ni trop chaud, ni trop froid : la plante aime la douceur."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "La plante en a-t-elle besoin ?",
+            "categories": [
+              {
+                "id": "oui",
+                "nom": "✅ La plante en a besoin",
+                "couleur": "#16803D"
+              },
+              {
+                "id": "non",
+                "nom": "❌ Elle n’en a pas besoin",
+                "couleur": "#E5484D"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "💧",
+                "nom": "De l’eau",
+                "categorie": "oui"
+              },
+              {
+                "icone": "☀️",
+                "nom": "De la lumière",
+                "categorie": "oui"
+              },
+              {
+                "icone": "🍬",
+                "nom": "Des bonbons",
+                "categorie": "non"
+              },
+              {
+                "icone": "🌬️",
+                "nom": "De l’air",
+                "categorie": "oui"
+              },
+              {
+                "icone": "📺",
+                "nom": "La télé",
+                "categorie": "non"
+              },
+              {
+                "icone": "🌡️",
+                "nom": "De la chaleur douce",
+                "categorie": "oui"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Par où la plante boit-elle l’eau ?",
+              "choix": [
+                "Par les racines",
+                "Par les fleurs",
+                "Par les feuilles"
+              ],
+              "bonneReponse": 0,
+              "explication": "Les racines sont comme des pailles : elles boivent l’eau de la terre."
+            },
+            {
+              "question": "Sans lumière, une plante…",
+              "choix": [
+                "pousse plus vite",
+                "s’affaiblit",
+                "devient bleue"
+              ],
+              "bonneReponse": 1,
+              "explication": "Sans lumière, elle ne peut pas fabriquer sa nourriture."
+            },
+            {
+              "question": "Un jardin intelligent peut…",
+              "choix": [
+                "marcher tout seul",
+                "arroser quand la terre est sèche",
+                "parler aux oiseaux"
+              ],
+              "bonneReponse": 1,
+              "explication": "Il mesure la terre et arrose seulement quand il faut."
+            }
+          ],
+          "mission": {
+            "titre": "La carte des besoins",
+            "icone": "🗺️",
+            "outil": "Dans l’app Néo · 4 cartes à placer",
+            "bouton": "Ouvrir la carte",
+            "etapes": [
+              "Choisissez un nom d’équipe",
+              "Placez les 4 besoins autour de la plante",
+              "Expliquez votre carte à la classe"
+            ]
+          },
+          "bilan": [
+            "Une plante a besoin d’eau, de lumière, d’air et de chaleur.",
+            "Elle boit l’eau par ses racines.",
+            "Un jardin intelligent peut l’aider à boire au bon moment."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Néo vient d’arriver à l’école. Dans la cour, il voit des papiers, des bouteilles et des épluchures partout. Néo a besoin de vous pour garder l’école propre !",
+            "mission": "Découvrir les familles de déchets",
+            "objectifs": [
+              "Observer la cour",
+              "Trier les déchets",
+              "Proposer une idée"
+            ]
+          },
+          "video": {
+            "titre": "Néo découvre le jardin et la cour",
+            "aRegarder": [
+              "Les déchets qu’on trouve dans la cour",
+              "Les 3 familles de déchets",
+              "Comment Néo pourrait aider"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🍌",
+              "titre": "Les déchets organiques",
+              "texte": "Épluchures, restes de repas : ils peuvent devenir du compost."
+            },
+            {
+              "icone": "🧴",
+              "titre": "Plastique et métal",
+              "texte": "Bouteilles, canettes : on peut les recycler."
+            },
+            {
+              "icone": "📄",
+              "titre": "Papier et carton",
+              "texte": "Journaux, boîtes : ils deviennent du nouveau papier."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Range chaque déchet dans la bonne poubelle",
+            "categories": [
+              {
+                "id": "org",
+                "nom": "🍌 Organique",
+                "couleur": "#16803D"
+              },
+              {
+                "id": "pla",
+                "nom": "🧴 Plastique et métal",
+                "couleur": "#EAB308"
+              },
+              {
+                "id": "pap",
+                "nom": "📄 Papier et carton",
+                "couleur": "#2563EB"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "🍌",
+                "nom": "Peau de banane",
+                "categorie": "org"
+              },
+              {
+                "icone": "🧴",
+                "nom": "Bouteille",
+                "categorie": "pla"
+              },
+              {
+                "icone": "📄",
+                "nom": "Journal",
+                "categorie": "pap"
+              },
+              {
+                "icone": "🥫",
+                "nom": "Canette",
+                "categorie": "pla"
+              },
+              {
+                "icone": "🍎",
+                "nom": "Trognon de pomme",
+                "categorie": "org"
+              },
+              {
+                "icone": "📦",
+                "nom": "Carton",
+                "categorie": "pap"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "La peau de banane va dans…",
+              "choix": [
+                "le plastique",
+                "le papier",
+                "l’organique"
+              ],
+              "bonneReponse": 2,
+              "explication": "C’est un déchet de nourriture : il peut devenir du compost."
+            },
+            {
+              "question": "Pourquoi trier les déchets ?",
+              "choix": [
+                "Pour recycler et garder l’école propre",
+                "Pour remplir la poubelle plus vite",
+                "Ça ne sert à rien"
+              ],
+              "bonneReponse": 0,
+              "explication": "Trier permet de donner une deuxième vie aux déchets."
+            },
+            {
+              "question": "Une poubelle intelligente peut…",
+              "choix": [
+                "s’ouvrir toute seule",
+                "manger les déchets",
+                "chanter"
+              ],
+              "bonneReponse": 0,
+              "explication": "Avec un capteur, elle s’ouvre quand on s’approche."
+            }
+          ],
+          "mission": {
+            "titre": "La carte des familles de déchets",
+            "icone": "🗺️",
+            "outil": "Dans l’app Néo · 6 déchets à placer",
+            "bouton": "Ouvrir la carte",
+            "etapes": [
+              "Choisissez un nom d’équipe",
+              "Rangez les 6 déchets dans les 3 familles",
+              "Proposez une idée pour garder la cour propre"
+            ]
+          },
+          "bilan": [
+            "Il existe 3 familles de déchets.",
+            "Trier permet de recycler.",
+            "Une poubelle intelligente peut aider à garder l’école propre."
+          ]
+        }
+      }
+    },
+    {
+      "numero": 2,
+      "titre": "L’atelier Scratch",
+      "motARetenir": "si … alors",
+      "definition": "si c’est vrai, alors l’ordinateur agit",
+      "prochaine": "Séance 3 · Les capteurs",
+      "badge": {
+        "icone": "🧩",
+        "nom": "Codeur"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Néo veut que la plante puisse dire quand elle a soif. Pour lui apprendre, on va utiliser Scratch : on assemble des blocs, comme des Lego !",
+            "mission": "Programmer une plante qui dit quand elle a soif",
+            "objectifs": [
+              "Lancer un programme",
+              "Emboîter des blocs",
+              "Utiliser « si … alors »"
+            ]
+          },
+          "video": {
+            "titre": "Mes premiers pas dans Scratch",
+            "aRegarder": [
+              "Le drapeau vert lance le programme",
+              "Les blocs s’emboîtent de haut en bas",
+              "Le bloc « si … alors » fait réfléchir"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🏁",
+              "titre": "Le drapeau vert",
+              "texte": "Il lance le programme. Le carré rouge l’arrête."
+            },
+            {
+              "icone": "🧩",
+              "titre": "Les blocs",
+              "texte": "Ils s’emboîtent de haut en bas. L’ordinateur les lit dans l’ordre."
+            },
+            {
+              "icone": "🤔",
+              "titre": "Si … alors",
+              "texte": "Si la plante a soif, alors elle le dit."
+            }
+          ],
+          "activite": {
+            "type": "ordonner",
+            "titre": "Remets les blocs dans le bon ordre",
+            "blocsDansLOrdre": [
+              "quand 🏁 est cliqué",
+              "répéter indéfiniment",
+              "si eau < 30 alors",
+              "dire « J’ai soif ! »"
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Quel bloc lance le programme ?",
+              "choix": [
+                "dire « Bonjour »",
+                "quand 🏁 est cliqué",
+                "attendre 1 seconde"
+              ],
+              "bonneReponse": 1,
+              "explication": "Le bloc jaune « quand drapeau cliqué » démarre tout."
+            },
+            {
+              "question": "« si … alors » veut dire…",
+              "choix": [
+                "si c’est vrai, Néo agit",
+                "Néo agit toujours",
+                "Néo s’arrête"
+              ],
+              "bonneReponse": 0,
+              "explication": "Néo vérifie d’abord. Il agit seulement si c’est vrai."
+            },
+            {
+              "question": "La plante dit « J’ai soif ! » quand…",
+              "choix": [
+                "il fait nuit",
+                "l’eau est basse",
+                "on clique sur elle"
+              ],
+              "bonneReponse": 1,
+              "explication": "Si eau < 30, alors elle le dit."
+            }
+          ],
+          "mission": {
+            "titre": "La plante qui a soif",
+            "icone": "🌱",
+            "outil": "Dans Scratch · kit « plante qui a soif »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « La plante qui a soif »",
+              "Ajoutez : si eau < 30 alors dire « J’ai soif ! »",
+              "Testez avec le drapeau vert"
+            ]
+          },
+          "bilan": [
+            "Le drapeau vert lance le programme.",
+            "Les blocs s’emboîtent et se lisent de haut en bas.",
+            "« Si … alors » permet de prendre une décision."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Néo veut un jeu pour apprendre à trier. Pour le créer, on va utiliser Scratch : on assemble des blocs, comme des Lego !",
+            "mission": "Programmer le jeu du tri",
+            "objectifs": [
+              "Lancer un programme",
+              "Emboîter des blocs",
+              "Utiliser « si … alors »"
+            ]
+          },
+          "video": {
+            "titre": "Mes premiers pas dans Scratch",
+            "aRegarder": [
+              "Le drapeau vert lance le programme",
+              "Les blocs s’emboîtent de haut en bas",
+              "Le bloc « si … alors » fait réfléchir"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🏁",
+              "titre": "Le drapeau vert",
+              "texte": "Il lance le programme. Le carré rouge l’arrête."
+            },
+            {
+              "icone": "🧩",
+              "titre": "Les blocs",
+              "texte": "Ils s’emboîtent de haut en bas. L’ordinateur les lit dans l’ordre."
+            },
+            {
+              "icone": "🤔",
+              "titre": "Si … alors",
+              "texte": "Si le déchet touche la bonne poubelle, alors on gagne un point."
+            }
+          ],
+          "activite": {
+            "type": "ordonner",
+            "titre": "Remets les blocs dans le bon ordre",
+            "blocsDansLOrdre": [
+              "quand 🏁 est cliqué",
+              "répéter indéfiniment",
+              "si touche le bac vert alors",
+              "ajouter 1 à points"
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Quel bloc lance le programme ?",
+              "choix": [
+                "dire « Bonjour »",
+                "quand 🏁 est cliqué",
+                "attendre 1 seconde"
+              ],
+              "bonneReponse": 1,
+              "explication": "Le bloc jaune « quand drapeau cliqué » démarre tout."
+            },
+            {
+              "question": "« si … alors » veut dire…",
+              "choix": [
+                "si c’est vrai, Néo agit",
+                "Néo agit toujours",
+                "Néo s’arrête"
+              ],
+              "bonneReponse": 0,
+              "explication": "Néo vérifie d’abord. Il agit seulement si c’est vrai."
+            },
+            {
+              "question": "On gagne un point quand…",
+              "choix": [
+                "le déchet tombe par terre",
+                "le déchet va dans la bonne poubelle",
+                "on appuie sur stop"
+              ],
+              "bonneReponse": 1,
+              "explication": "Si le déchet touche le bon bac, alors on ajoute 1 aux points."
+            }
+          ],
+          "mission": {
+            "titre": "Le jeu du tri",
+            "icone": "♻️",
+            "outil": "Dans Scratch · kit « jeu du tri »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « Le jeu du tri »",
+              "Placez les déchets et les 3 poubelles sur la scène",
+              "Ajoutez « si … alors » pour compter les points"
+            ]
+          },
+          "bilan": [
+            "Le drapeau vert lance le programme.",
+            "Les blocs s’emboîtent et se lisent de haut en bas.",
+            "« Si … alors » permet de prendre une décision."
+          ]
+        }
+      }
+    },
+    {
+      "numero": 3,
+      "titre": "Les capteurs",
+      "motARetenir": "capteur",
+      "definition": "un « sens » du robot qui mesure ce qui l’entoure",
+      "prochaine": "Séance 4 · Circuits et système automatique",
+      "badge": {
+        "icone": "🔍",
+        "nom": "Détective des capteurs"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Comment savoir si la terre est sèche sans la toucher ? Néo a un secret : un capteur d’humidité, comme un doigt magique qui sent l’eau !",
+            "mission": "Découvrir le capteur d’humidité",
+            "objectifs": [
+              "Dire ce qu’est un capteur",
+              "Lire une mesure",
+              "Faire réagir la plante"
+            ]
+          },
+          "video": {
+            "titre": "Les sens de Néo",
+            "aRegarder": [
+              "Un capteur mesure, il ne fait rien d’autre",
+              "Il donne un nombre : la mesure",
+              "Le programme décide quoi faire"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "👀",
+              "titre": "Un sens pour Néo",
+              "texte": "Un capteur, c’est comme nos yeux ou notre peau : il observe."
+            },
+            {
+              "icone": "🔢",
+              "titre": "Une mesure",
+              "texte": "Il donne un nombre : petit = terre sèche, grand = terre mouillée."
+            },
+            {
+              "icone": "🧠",
+              "titre": "Le programme décide",
+              "texte": "Mesurer n’est pas agir : c’est le programme qui choisit."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Relie chaque capteur à ce qu’il mesure",
+            "categories": [
+              {
+                "id": "eau",
+                "nom": "🌱 L’eau dans la terre",
+                "couleur": "#16803D"
+              },
+              {
+                "id": "dist",
+                "nom": "🚶 Quelqu’un qui s’approche",
+                "couleur": "#2563EB"
+              },
+              {
+                "id": "lum",
+                "nom": "🌗 Le jour ou la nuit",
+                "couleur": "#EAB308"
+              },
+              {
+                "id": "temp",
+                "nom": "🔥 La chaleur",
+                "couleur": "#E5484D"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "💧",
+                "nom": "Capteur d’humidité",
+                "categorie": "eau"
+              },
+              {
+                "icone": "📏",
+                "nom": "Capteur de distance",
+                "categorie": "dist"
+              },
+              {
+                "icone": "💡",
+                "nom": "Capteur de lumière",
+                "categorie": "lum"
+              },
+              {
+                "icone": "🌡️",
+                "nom": "Capteur de température",
+                "categorie": "temp"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Un capteur sert à…",
+              "choix": [
+                "mesurer",
+                "arroser",
+                "danser"
+              ],
+              "bonneReponse": 0,
+              "explication": "Le capteur mesure. C’est un autre élément qui agit."
+            },
+            {
+              "question": "Le capteur d’humidité donne un petit nombre. La terre est…",
+              "choix": [
+                "mouillée",
+                "sèche",
+                "chaude"
+              ],
+              "bonneReponse": 1,
+              "explication": "Peu d’eau = petit nombre : la plante a soif."
+            },
+            {
+              "question": "Qui décide d’arroser ?",
+              "choix": [
+                "le capteur",
+                "le programme",
+                "la plante"
+              ],
+              "bonneReponse": 1,
+              "explication": "Le programme lit la mesure, puis il décide."
+            }
+          ],
+          "mission": {
+            "titre": "Le capteur d’humidité",
+            "icone": "💧",
+            "outil": "Dans Scratch · kit « capteur d’humidité »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « Le capteur d’humidité »",
+              "Ajoutez : si humidité < 30 alors dire « J’ai soif ! »",
+              "Changez la valeur du capteur et observez la plante"
+            ]
+          },
+          "bilan": [
+            "Un capteur est un « sens » pour le robot.",
+            "Il donne une mesure : un nombre.",
+            "Le programme lit la mesure et décide."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Comment la poubelle sait-elle qu’on s’approche ? Néo a un secret : un capteur de distance, comme des yeux qui voient de loin !",
+            "mission": "Faire ouvrir la poubelle quand on s’approche",
+            "objectifs": [
+              "Dire ce qu’est un capteur",
+              "Lire une distance",
+              "Faire réagir la poubelle"
+            ]
+          },
+          "video": {
+            "titre": "Les sens de Néo",
+            "aRegarder": [
+              "Un capteur mesure, il ne fait rien d’autre",
+              "Il donne un nombre : la distance",
+              "Le programme décide quoi faire"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "👀",
+              "titre": "Un sens pour Néo",
+              "texte": "Un capteur, c’est comme nos yeux ou notre peau : il observe."
+            },
+            {
+              "icone": "🔢",
+              "titre": "Une mesure",
+              "texte": "Il donne un nombre : petit = tout près, grand = loin."
+            },
+            {
+              "icone": "🧠",
+              "titre": "Le programme décide",
+              "texte": "Mesurer n’est pas agir : c’est le programme qui choisit."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Relie chaque capteur à ce qu’il mesure",
+            "categories": [
+              {
+                "id": "eau",
+                "nom": "🌱 L’eau dans la terre",
+                "couleur": "#16803D"
+              },
+              {
+                "id": "dist",
+                "nom": "🚶 Quelqu’un qui s’approche",
+                "couleur": "#2563EB"
+              },
+              {
+                "id": "lum",
+                "nom": "🌗 Le jour ou la nuit",
+                "couleur": "#EAB308"
+              },
+              {
+                "id": "temp",
+                "nom": "🔥 La chaleur",
+                "couleur": "#E5484D"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "💧",
+                "nom": "Capteur d’humidité",
+                "categorie": "eau"
+              },
+              {
+                "icone": "📏",
+                "nom": "Capteur de distance",
+                "categorie": "dist"
+              },
+              {
+                "icone": "💡",
+                "nom": "Capteur de lumière",
+                "categorie": "lum"
+              },
+              {
+                "icone": "🌡️",
+                "nom": "Capteur de température",
+                "categorie": "temp"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Un capteur sert à…",
+              "choix": [
+                "mesurer",
+                "ouvrir le couvercle",
+                "danser"
+              ],
+              "bonneReponse": 0,
+              "explication": "Le capteur mesure. C’est le moteur qui ouvre."
+            },
+            {
+              "question": "Une main est tout près du capteur de distance. La poubelle…",
+              "choix": [
+                "reste fermée",
+                "s’ouvre",
+                "s’éteint"
+              ],
+              "bonneReponse": 1,
+              "explication": "Distance petite = quelqu’un est là : on ouvre !"
+            },
+            {
+              "question": "Qui décide d’ouvrir ?",
+              "choix": [
+                "le capteur",
+                "le programme",
+                "le couvercle"
+              ],
+              "bonneReponse": 1,
+              "explication": "Le programme lit la distance, puis il décide."
+            }
+          ],
+          "mission": {
+            "titre": "La poubelle qui s’ouvre toute seule",
+            "icone": "🗑️",
+            "outil": "Dans Scratch · kit « poubelle qui s’ouvre »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « La poubelle qui s’ouvre »",
+              "Si distance < 80 alors costume « ouverte », sinon « fermée »",
+              "Approchez la souris et testez"
+            ]
+          },
+          "bilan": [
+            "Un capteur est un « sens » pour le robot.",
+            "Il donne une mesure : un nombre.",
+            "Le programme lit la mesure et décide."
+          ]
+        }
+      }
+    },
+    {
+      "numero": 4,
+      "titre": "Circuits et système automatique",
+      "motARetenir": "circuit",
+      "definition": "un chemin fermé où le courant fait le tour",
+      "prochaine": "Séance 5 · Mesurer et faire bouger",
+      "badge": {
+        "icone": "⚡",
+        "nom": "Électricien"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Néo veut que la pompe arrose la plante toute seule. Mais une pompe a besoin d’électricité ! Pour qu’elle marche, le courant doit faire le tour d’un chemin fermé : un circuit.",
+            "mission": "Construire le circuit de la pompe",
+            "objectifs": [
+              "Reconnaître un circuit fermé",
+              "Brancher sans se tromper",
+              "Faire marcher la pompe"
+            ]
+          },
+          "video": {
+            "titre": "Le voyage du courant",
+            "aRegarder": [
+              "La pile donne l’énergie",
+              "Le courant fait le tour du circuit",
+              "Un fil débranché : tout s’arrête"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🔋",
+              "titre": "La pile",
+              "texte": "Elle donne l’énergie, comme le cœur du circuit."
+            },
+            {
+              "icone": "🔁",
+              "titre": "Le circuit fermé",
+              "texte": "Les fils forment une boucle : le courant peut faire le tour."
+            },
+            {
+              "icone": "✂️",
+              "titre": "Le circuit ouvert",
+              "texte": "Un fil est coupé ou débranché : le courant s’arrête."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "La lampe s’allume-t-elle ?",
+            "categories": [
+              {
+                "id": "on",
+                "nom": "💡 Elle s’allume (circuit fermé)",
+                "couleur": "#16803D"
+              },
+              {
+                "id": "off",
+                "nom": "⚫ Elle reste éteinte (circuit ouvert)",
+                "couleur": "#5B6F86"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "🔁",
+                "nom": "Tous les fils sont reliés",
+                "categorie": "on"
+              },
+              {
+                "icone": "🔌",
+                "nom": "Un fil est débranché",
+                "categorie": "off"
+              },
+              {
+                "icone": "✅",
+                "nom": "L’interrupteur est fermé",
+                "categorie": "on"
+              },
+              {
+                "icone": "🚫",
+                "nom": "L’interrupteur est ouvert",
+                "categorie": "off"
+              },
+              {
+                "icone": "✂️",
+                "nom": "Le fil est coupé",
+                "categorie": "off"
+              },
+              {
+                "icone": "🔋",
+                "nom": "La pile est bien branchée",
+                "categorie": "on"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Le courant circule quand le circuit est…",
+              "choix": [
+                "ouvert",
+                "fermé",
+                "coupé"
+              ],
+              "bonneReponse": 1,
+              "explication": "Fermé = une boucle complète : le courant fait le tour."
+            },
+            {
+              "question": "Qui donne l’énergie au circuit ?",
+              "choix": [
+                "la pile",
+                "le fil",
+                "la lampe"
+              ],
+              "bonneReponse": 0,
+              "explication": "La pile (ou la batterie) donne l’énergie."
+            },
+            {
+              "question": "On débranche un fil. La pompe…",
+              "choix": [
+                "marche plus vite",
+                "s’arrête",
+                "change de couleur"
+              ],
+              "bonneReponse": 1,
+              "explication": "Le circuit est ouvert : le courant ne passe plus."
+            }
+          ],
+          "mission": {
+            "titre": "Le circuit de la pompe",
+            "icone": "🔋",
+            "outil": "Avec le kit · pile, fils, interrupteur, pompe",
+            "bouton": "Voir le schéma",
+            "etapes": [
+              "Reliez la pile, l’interrupteur et la pompe",
+              "Fermez l’interrupteur : la pompe marche ?",
+              "Ouvrez-le et expliquez ce qui se passe"
+            ]
+          },
+          "bilan": [
+            "La pile donne l’énergie au circuit.",
+            "Le courant passe seulement si le circuit est fermé.",
+            "Un interrupteur ouvre ou ferme le circuit."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Pour s’ouvrir toute seule, la poubelle a besoin de trois amis : un œil qui voit, un cerveau qui décide et un moteur qui bouge. Néo va vous les présenter !",
+            "mission": "Comprendre l’œil, le cerveau et le moteur",
+            "objectifs": [
+              "Trouver l’œil, le cerveau, le moteur",
+              "Comprendre leur rôle",
+              "Les relier dans Scratch"
+            ]
+          },
+          "video": {
+            "titre": "Le voyage du courant",
+            "aRegarder": [
+              "L’œil : le capteur qui voit",
+              "Le cerveau : la carte et le programme",
+              "Le moteur : il fait bouger le couvercle"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "👁️",
+              "titre": "L’œil",
+              "texte": "Le capteur de distance voit si quelqu’un s’approche."
+            },
+            {
+              "icone": "🧠",
+              "titre": "Le cerveau",
+              "texte": "La carte électronique lit le capteur et décide."
+            },
+            {
+              "icone": "⚙️",
+              "titre": "Le moteur",
+              "texte": "Le servomoteur tourne et ouvre le couvercle."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Œil, cerveau ou moteur ?",
+            "categories": [
+              {
+                "id": "oeil",
+                "nom": "👁️ L’œil",
+                "couleur": "#2563EB"
+              },
+              {
+                "id": "cerveau",
+                "nom": "🧠 Le cerveau",
+                "couleur": "#7C3AED"
+              },
+              {
+                "id": "moteur",
+                "nom": "⚙️ Le moteur",
+                "couleur": "#F97316"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "📏",
+                "nom": "Capteur de distance",
+                "categorie": "oeil"
+              },
+              {
+                "icone": "🖥️",
+                "nom": "Carte électronique",
+                "categorie": "cerveau"
+              },
+              {
+                "icone": "🧩",
+                "nom": "Programme Scratch",
+                "categorie": "cerveau"
+              },
+              {
+                "icone": "🔄",
+                "nom": "Servomoteur",
+                "categorie": "moteur"
+              },
+              {
+                "icone": "💡",
+                "nom": "Capteur de lumière",
+                "categorie": "oeil"
+              },
+              {
+                "icone": "💦",
+                "nom": "Pompe à eau",
+                "categorie": "moteur"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Dans la poubelle, l’œil, c’est…",
+              "choix": [
+                "le capteur de distance",
+                "le couvercle",
+                "la pile"
+              ],
+              "bonneReponse": 0,
+              "explication": "Il « voit » si quelqu’un approche."
+            },
+            {
+              "question": "Qui décide d’ouvrir ?",
+              "choix": [
+                "le moteur",
+                "le cerveau",
+                "le couvercle"
+              ],
+              "bonneReponse": 1,
+              "explication": "La carte et son programme lisent l’œil, puis décident."
+            },
+            {
+              "question": "Le moteur sert à…",
+              "choix": [
+                "voir",
+                "décider",
+                "faire bouger le couvercle"
+              ],
+              "bonneReponse": 2,
+              "explication": "Le servomoteur tourne et ouvre le couvercle."
+            }
+          ],
+          "mission": {
+            "titre": "L’œil, le cerveau et le moteur",
+            "icone": "🧠",
+            "outil": "Dans Scratch · kit « œil, cerveau, moteur »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « L’œil, le cerveau et le moteur »",
+              "Reliez chaque pièce à son rôle",
+              "Lancez le programme et approchez la main"
+            ]
+          },
+          "bilan": [
+            "L’œil (capteur) voit ce qui se passe.",
+            "Le cerveau (carte + programme) décide.",
+            "Le moteur agit et fait bouger."
+          ]
+        }
+      }
+    },
+    {
+      "numero": 5,
+      "titre": "Mesurer et faire bouger",
+      "motARetenir": "mesure",
+      "definition": "un nombre qui dit combien",
+      "prochaine": "Séance 6 · De la mesure à la décision",
+      "badge": {
+        "icone": "📏",
+        "nom": "Mesureur"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Le capteur d’humidité donne des nombres. Mais que veulent-ils dire ? Aujourd’hui, Néo devient scientifique : on mesure, on note et on compare !",
+            "mission": "Mesurer l’humidité de plusieurs terres",
+            "objectifs": [
+              "Lire une mesure",
+              "La noter dans un tableau",
+              "Comparer terre sèche et mouillée"
+            ]
+          },
+          "video": {
+            "titre": "Néo mesure et fait bouger",
+            "aRegarder": [
+              "Planter le capteur dans la terre",
+              "Lire le nombre affiché",
+              "Petit nombre = sec, grand nombre = mouillé"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🔢",
+              "titre": "Mesurer",
+              "texte": "Mesurer, c’est donner un nombre au lieu de deviner."
+            },
+            {
+              "icone": "📝",
+              "titre": "Noter",
+              "texte": "On écrit chaque mesure pour ne pas l’oublier."
+            },
+            {
+              "icone": "⚖️",
+              "titre": "Comparer",
+              "texte": "On compare les nombres : quelle terre a le plus soif ?"
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Terre sèche ou mouillée ?",
+            "categories": [
+              {
+                "id": "sec",
+                "nom": "🏜️ Terre sèche (petit nombre)",
+                "couleur": "#C2410C"
+              },
+              {
+                "id": "mouille",
+                "nom": "💧 Terre mouillée (grand nombre)",
+                "couleur": "#2563EB"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 12",
+                "categorie": "sec"
+              },
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 85",
+                "categorie": "mouille"
+              },
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 20",
+                "categorie": "sec"
+              },
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 70",
+                "categorie": "mouille"
+              },
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 5",
+                "categorie": "sec"
+              },
+              {
+                "icone": "🔢",
+                "nom": "Humidité : 60",
+                "categorie": "mouille"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Le capteur affiche 10. La terre est…",
+              "choix": [
+                "sèche",
+                "mouillée",
+                "gelée"
+              ],
+              "bonneReponse": 0,
+              "explication": "Petit nombre = peu d’eau."
+            },
+            {
+              "question": "Pourquoi noter les mesures ?",
+              "choix": [
+                "pour les comparer",
+                "pour décorer",
+                "ça ne sert à rien"
+              ],
+              "bonneReponse": 0,
+              "explication": "Avec un tableau, on voit tout de suite les différences."
+            },
+            {
+              "question": "Quelle terre a le plus soif ?",
+              "choix": [
+                "humidité 75",
+                "humidité 15",
+                "humidité 50"
+              ],
+              "bonneReponse": 1,
+              "explication": "C’est la plus petite mesure : la plus sèche."
+            }
+          ],
+          "mission": {
+            "titre": "Le tableau des mesures",
+            "icone": "📊",
+            "outil": "Dans Scratch · kit « mesurer l’humidité »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Mesurez une terre sèche et notez le nombre",
+              "Mesurez une terre mouillée et notez le nombre",
+              "Comparez : quelle plante faut-il arroser ?"
+            ]
+          },
+          "bilan": [
+            "Mesurer, c’est donner un nombre.",
+            "Petit nombre = terre sèche, grand nombre = terre mouillée.",
+            "On note les mesures pour les comparer."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Pour ouvrir le couvercle, la poubelle utilise un moteur spécial : le servomoteur. Il tourne exactement de l’angle qu’on lui demande. Néo va vous montrer !",
+            "mission": "Faire tourner le servomoteur",
+            "objectifs": [
+              "Découvrir le servomoteur",
+              "Choisir un angle",
+              "Ouvrir et fermer le couvercle"
+            ]
+          },
+          "video": {
+            "titre": "Néo mesure et fait bouger",
+            "aRegarder": [
+              "Le servomoteur tourne en degrés",
+              "0° = fermé, 90° = grand ouvert",
+              "On choisit l’angle dans le programme"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "🔄",
+              "titre": "Le servomoteur",
+              "texte": "Un petit moteur qui tourne juste de l’angle demandé."
+            },
+            {
+              "icone": "📐",
+              "titre": "L’angle",
+              "texte": "Il se mesure en degrés : 0°, 45°, 90°…"
+            },
+            {
+              "icone": "🎛️",
+              "titre": "Le programme",
+              "texte": "Un bloc lui dit « tourne à 90° » : il obéit."
+            }
+          ],
+          "activite": {
+            "type": "classer",
+            "titre": "Quel angle pour le couvercle ?",
+            "categories": [
+              {
+                "id": "0",
+                "nom": "🔒 Fermé",
+                "couleur": "#5B6F86"
+              },
+              {
+                "id": "45",
+                "nom": "↗️ À moitié",
+                "couleur": "#EAB308"
+              },
+              {
+                "id": "90",
+                "nom": "⬆️ Grand ouvert",
+                "couleur": "#16803D"
+              }
+            ],
+            "cartes": [
+              {
+                "icone": "🔄",
+                "nom": "Tourner à 0°",
+                "categorie": "0"
+              },
+              {
+                "icone": "🔄",
+                "nom": "Tourner à 45°",
+                "categorie": "45"
+              },
+              {
+                "icone": "🔄",
+                "nom": "Tourner à 90°",
+                "categorie": "90"
+              }
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Un servomoteur tourne…",
+              "choix": [
+                "au hasard",
+                "de l’angle demandé",
+                "toujours à fond"
+              ],
+              "bonneReponse": 1,
+              "explication": "Il va exactement à l’angle qu’on lui donne."
+            },
+            {
+              "question": "Pour ouvrir grand le couvercle, on choisit…",
+              "choix": [
+                "0°",
+                "90°",
+                "10°"
+              ],
+              "bonneReponse": 1,
+              "explication": "90° : le couvercle est bien levé."
+            },
+            {
+              "question": "Pour refermer, on choisit…",
+              "choix": [
+                "0°",
+                "90°",
+                "180°"
+              ],
+              "bonneReponse": 0,
+              "explication": "On revient à 0° : couvercle fermé."
+            }
+          ],
+          "mission": {
+            "titre": "Le servomoteur du couvercle",
+            "icone": "🔄",
+            "outil": "Dans Scratch · kit « servomoteur »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Ouvrez le kit « Le servomoteur »",
+              "Essayez 0°, 45° et 90°",
+              "Choisissez le bon angle pour ouvrir le couvercle"
+            ]
+          },
+          "bilan": [
+            "Le servomoteur tourne d’un angle précis.",
+            "0° = fermé, 90° = grand ouvert.",
+            "Le programme choisit l’angle."
+          ]
+        }
+      }
+    },
+    {
+      "numero": 6,
+      "titre": "De la mesure à la décision",
+      "motARetenir": "algorithme",
+      "definition": "des étapes dans le bon ordre, comme une recette",
+      "prochaine": "Séance 7 · Automatiser",
+      "badge": {
+        "icone": "🧠",
+        "nom": "Inventeur d’algorithmes"
+      },
+      "projets": {
+        "jardin": {
+          "intro": {
+            "histoire": "Néo sait mesurer la terre. Maintenant, il doit décider : faut-il arroser ? Pour bien décider, il suit une recette : un algorithme !",
+            "mission": "Écrire l’algorithme de l’arrosage",
+            "objectifs": [
+              "Passer de la mesure à la décision",
+              "Mettre les étapes dans l’ordre",
+              "Tester l’algorithme"
+            ]
+          },
+          "video": {
+            "titre": "La recette de Néo",
+            "aRegarder": [
+              "Un algorithme, c’est une suite d’étapes",
+              "Si la terre est sèche, alors on arrose",
+              "L’ordre des étapes est important"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "📋",
+              "titre": "Une recette",
+              "texte": "Un algorithme dit quoi faire, étape par étape."
+            },
+            {
+              "icone": "🤔",
+              "titre": "Une décision",
+              "texte": "Si la terre est sèche, alors la pompe arrose. Sinon, elle attend."
+            },
+            {
+              "icone": "🔁",
+              "titre": "Recommencer",
+              "texte": "Néo vérifie encore et encore : il répète."
+            }
+          ],
+          "activite": {
+            "type": "ordonner",
+            "titre": "Construis l’algorithme de l’arrosage",
+            "blocsDansLOrdre": [
+              "quand 🏁 est cliqué",
+              "répéter indéfiniment",
+              "si humidité < 30 alors",
+              "allumer la pompe"
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Un algorithme, c’est…",
+              "choix": [
+                "une suite d’étapes dans l’ordre",
+                "un robot",
+                "une plante"
+              ],
+              "bonneReponse": 0,
+              "explication": "Comme une recette de cuisine."
+            },
+            {
+              "question": "Si la terre est sèche, alors…",
+              "choix": [
+                "on attend",
+                "on arrose",
+                "on éteint tout"
+              ],
+              "bonneReponse": 1,
+              "explication": "C’est la décision du système d’arrosage."
+            },
+            {
+              "question": "Pourquoi « répéter indéfiniment » ?",
+              "choix": [
+                "pour vérifier la terre tout le temps",
+                "pour aller plus vite",
+                "pour faire joli"
+              ],
+              "bonneReponse": 0,
+              "explication": "Néo surveille sans arrêt."
+            }
+          ],
+          "mission": {
+            "titre": "L’algorithme de l’arrosage",
+            "icone": "📋",
+            "outil": "Dans Scratch · kit « décision arrosage »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Écrivez les étapes en français avec votre binôme",
+              "Traduisez-les en blocs Scratch",
+              "Testez avec une terre sèche puis mouillée"
+            ]
+          },
+          "bilan": [
+            "Un algorithme est une suite d’étapes dans l’ordre.",
+            "« Si … alors » permet de décider.",
+            "Néo répète pour surveiller tout le temps."
+          ]
+        },
+        "poubelle": {
+          "intro": {
+            "histoire": "Néo sait voir qui s’approche et faire tourner le moteur. Maintenant, il doit décider quand ouvrir. Pour ça, il suit une recette : un algorithme !",
+            "mission": "Écrire l’algorithme d’ouverture",
+            "objectifs": [
+              "Passer de la mesure à la décision",
+              "Mettre les étapes dans l’ordre",
+              "Tester l’algorithme"
+            ]
+          },
+          "video": {
+            "titre": "La recette de Néo",
+            "aRegarder": [
+              "Un algorithme, c’est une suite d’étapes",
+              "Si quelqu’un est proche, alors on ouvre",
+              "L’ordre des étapes est important"
+            ]
+          },
+          "lecon": [
+            {
+              "icone": "📋",
+              "titre": "Une recette",
+              "texte": "Un algorithme dit quoi faire, étape par étape."
+            },
+            {
+              "icone": "🤔",
+              "titre": "Une décision",
+              "texte": "Si quelqu’un est tout près, alors on ouvre. Sinon, on ferme."
+            },
+            {
+              "icone": "🔁",
+              "titre": "Recommencer",
+              "texte": "Néo vérifie encore et encore : il répète."
+            }
+          ],
+          "activite": {
+            "type": "ordonner",
+            "titre": "Construis l’algorithme d’ouverture",
+            "blocsDansLOrdre": [
+              "quand 🏁 est cliqué",
+              "répéter indéfiniment",
+              "si distance < 20 alors",
+              "tourner le servo à 90°"
+            ]
+          },
+          "quiz": [
+            {
+              "question": "Un algorithme, c’est…",
+              "choix": [
+                "une suite d’étapes dans l’ordre",
+                "un robot",
+                "une poubelle"
+              ],
+              "bonneReponse": 0,
+              "explication": "Comme une recette de cuisine."
+            },
+            {
+              "question": "Si quelqu’un est tout près, alors…",
+              "choix": [
+                "on ferme",
+                "on ouvre le couvercle",
+                "on sonne"
+              ],
+              "bonneReponse": 1,
+              "explication": "C’est la décision de la poubelle."
+            },
+            {
+              "question": "Pourquoi « répéter indéfiniment » ?",
+              "choix": [
+                "pour surveiller tout le temps",
+                "pour aller plus vite",
+                "pour faire joli"
+              ],
+              "bonneReponse": 0,
+              "explication": "Néo vérifie sans arrêt si quelqu’un arrive."
+            }
+          ],
+          "mission": {
+            "titre": "L’algorithme d’ouverture",
+            "icone": "📋",
+            "outil": "Dans Scratch · kit « décision ouverture »",
+            "bouton": "Ouvrir dans Scratch",
+            "etapes": [
+              "Écrivez les étapes en français avec votre binôme",
+              "Traduisez-les en blocs Scratch, avec « sinon » pour fermer",
+              "Testez en approchant puis en éloignant la main"
+            ]
+          },
+          "bilan": [
+            "Un algorithme est une suite d’étapes dans l’ordre.",
+            "« Si … alors … sinon » permet de décider.",
+            "Néo répète pour surveiller tout le temps."
+          ]
+        }
+      }
+    }
+  ]
+}
