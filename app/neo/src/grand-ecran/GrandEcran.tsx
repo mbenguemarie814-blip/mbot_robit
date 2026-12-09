@@ -1,19 +1,17 @@
 // ─── Cadre de la version grand écran (tablette et ordinateur) ───────────────
 // Tient sur un seul écran (100dvh), jamais de défilement de la page.
 // En-tête fin (76 px) en haut, contenu en dessous.
-// Étape 1 : cadre vide. L'en-tête, l'accueil et les cartes viennent ensuite.
+// L'accueil (partie centrale et cartes) vient aux étapes 3 et 4.
 
 import type { ReactNode } from "react";
 import type { Route } from "@/lib/router";
+import { EnTete } from "./EnTete";
 
 export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
     return (
         <div className="ge-root flex h-dvh flex-col overflow-hidden">
-            <header className="flex h-[76px] shrink-0 items-center px-8">
-                {/* Étape 2 : logo, menu à 4 boutons, binôme et état du robot */}
-                <div className="h-11 w-full rounded-full border-2 border-dashed border-[#1B3A5C]/15" />
-            </header>
-            <main className="min-h-0 flex-1 px-8 pb-6">
+            <EnTete route={route} />
+            <main className="min-h-0 flex-1 px-6 pb-6 lg:px-12">
                 {route.page === "accueil" ? (
                     // Étapes 3 et 4 : partie centrale et 4 cartes
                     <div className="h-full rounded-[32px] border-2 border-dashed border-[#1B3A5C]/15" />
