@@ -1,6 +1,8 @@
 // ─── En-tête du grand écran (76 px) ─────────────────────────────────────────
 // Logo à gauche, menu à 4 boutons au centre, binôme + état du robot à droite.
 
+import { useState } from "react";
+import { deconnecter, useSession } from "./connexion/ecole";
 import { useEquipe } from "@/lib/store";
 import { useRobot } from "@/hooks/use-robot";
 import type { Route } from "@/lib/router";
@@ -58,10 +60,13 @@ export function EnTete({ route }: { route: Route }) {
     );
 }
 
-/** Le binôme et le point d'état du robot ; un clic ouvre Connecter. */
+/** Le binôme et le point d'état du robot ; un clic ouvre un petit menu
+ *  (Connecter Néo, Changer d'équipe). */
 function Binome() {
     const equipe = useEquipe();
     const { isConnected, robot } = useRobot();
+    const session = useSession();
+    const [ouvert, setOuvert] = useState(false);
     const noms = equipe.eleve1 && equipe.eleve2 ? `${equipe.eleve1} & ${equipe.eleve2}` : equipe.name || "Mon équipe";
     const initiales = equipe.eleve1 && equipe.eleve2
         ? (equipe.eleve1[0] + equipe.eleve2[0]).toUpperCase()
@@ -69,9 +74,11 @@ function Binome() {
     const etat = isConnected ? `Néo connecté${robot ? ` (${robot.nickname ?? robot.name})` : ""}` : "Néo non connecté";
 
     return (
+        <div className="relative shrink-0">
         <button
-            onClick={() => aller({ page: "connecter" })}
-            aria-label={`${noms}. ${etat}. Ouvrir Connecter`}
+            onClick={() => setOuvert(!ouvert)}
+            aria-expanded={ouvert}
+            aria-label={`${noms}. ${etat}. Menu de l'équipe`}
             title={etat}
             className="flex h-[46px] shrink-0 items-center gap-2 rounded-[23px] bg-white pl-1.5 pr-2 shadow-[0_8px_20px_rgb(27_58_92/0.08)]"
         >
@@ -79,5 +86,18 @@ function Binome() {
             <span className="max-w-[180px] truncate whitespace-nowrap text-[14.5px] font-black text-[#1B3A5C] max-xl:hidden">{noms}</span>
             <span aria-hidden="true" className={`mx-1.5 size-2.5 rounded-full ${isConnected ? "bg-[#22C55E]" : "bg-[#E5484D]"}`} />
         </button>
+        {ouvert && (
+            <div className="absolute right-0 top-[54px] z-40 w-[240px] rounded-2xl bg-white p-2 shadow-[0_14px_30px_rgb(27_58_92/0.18)]">
+                <button onClick={() => { setOuvert(false); aller({ page: "connecter" }); }} className="flex h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-[15px] font-black hover:bg-[#F3F6FA]">
+                    <span aria-hidden="true">🤖</span> Connecter Néo
+                </button>
+                {session?.role === "eleve" && (
+                    <button onClick={() => { setOuvert(false); deconnecter(); }} className="flex h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-[15px] font-black text-[#C62828] hover:bg-[#FFF1F1]">
+                        <span aria-hidden="true">↩</span> Changer d'équipe
+                    </button>
+                )}
+            </div>
+        )}
+        </div>
     );
 }

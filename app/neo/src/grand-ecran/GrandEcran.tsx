@@ -11,6 +11,9 @@ import { PageApprendre } from "./apprendre/PageApprendre";
 import { Lecteur } from "./lecteur/Lecteur";
 import { ETAPES, seanceGE, type EtapeId } from "./donnees/seances";
 import { useEquipe } from "@/lib/store";
+import { Connexion } from "./connexion/Connexion";
+import { EspaceEnseignant } from "./connexion/EspaceEnseignant";
+import { useSession, vueEleve } from "./connexion/ecole";
 
 /** #/apprendre/<séance>/<étape> : les parties après « apprendre » (l'app téléphone les ignore). */
 function sousAdresse(): { n?: number; etape?: string } {
@@ -23,9 +26,22 @@ function sousAdresse(): { n?: number; etape?: string } {
 const PLEINE_LARGEUR = new Set<Route["page"]>(["coder", "controler"]);
 
 export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
+    const session = useSession();
+    // Personne de connecté : la page de connexion (élève ou enseignant)
+    if (!session) return <Connexion />;
+    // Enseignant : son espace, sauf en « Vue élève »
+    if (session.role === "enseignant" && !session.vueEleve) return <EspaceEnseignant />;
     return (
         <div className="ge-root relative flex h-dvh flex-col overflow-hidden">
             <Decor />
+            {session.role === "enseignant" && (
+                <div role="status" className="relative z-30 flex h-9 shrink-0 items-center justify-center gap-3 bg-[#F97316] text-[14px] font-black text-white">
+                    <span><span aria-hidden="true">👀</span> Vue élève : vous voyez l'app comme un enfant.</span>
+                    <button onClick={() => vueEleve(false)} className="h-7 rounded-full bg-white px-3 text-[13.5px] font-black text-[#C2410C]">
+                        ← Retour à l'espace enseignant
+                    </button>
+                </div>
+            )}
             <EnTete route={route} />
             <main className="relative z-10 min-h-0 flex-1 px-6 lg:px-12">
                 {route.page === "accueil" ? (

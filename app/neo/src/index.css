@@ -282,3 +282,19 @@ button:disabled {
   }
   .ge-lecteur-onglets [role="tab"] { min-width: 44px; justify-content: center; }
 }
+
+/* Connexion (grand écran), tablette debout : pas de photo, Néo et sa
+   bulle passent en haut de la carte. */
+@media (orientation: portrait) {
+  .ge-connexion .ge-connexion-scene { display: none; }
+  .ge-connexion .ge-connexion-bulle-mobile { display: flex; }
+}
+
+/* Impression des codes de connexion : seulement la fiche. */
+@media print {
+  body * { visibility: hidden; }
+  .ge-impression, .ge-impression * { visibility: visible; }
+  .ge-impression { position: absolute; inset: 0; background: white; display: block; padding: 0; }
+  .ge-impression > div { max-height: none; box-shadow: none; }
+  .ge-pas-imprimer { display: none; }
+}
