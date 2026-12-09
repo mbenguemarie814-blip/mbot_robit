@@ -13,6 +13,7 @@ import { lienSeance } from "../apprendre/PageApprendre";
 import { Intro } from "./etapes/Intro";
 import { Video } from "./etapes/Video";
 import { Lecon } from "./etapes/Lecon";
+import { Activite } from "./etapes/Activite";
 
 /** Pose de Néo et couleur de la colonne de droite, selon l'étape. */
 const POSE: Record<EtapeId, { image: string; alt: string; fond: string }> = {
@@ -65,10 +66,10 @@ export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: E
         <div className="ge-lecteur flex h-full flex-col gap-[clamp(8px,1.4dvh,14px)] pb-[clamp(10px,2dvh,20px)]">
             {/* ── Barre du haut ── */}
             <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 xl:flex-nowrap">
-                <button onClick={() => lienSeance(seance.n)} className="ge-btn flex h-12 items-center gap-1.5 rounded-full bg-white px-4 text-[15px] font-black shadow-[0_6px_14px_rgb(27_58_92/0.08)]">
+                <button onClick={() => lienSeance(seance.n)} className="ge-btn flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[15px] font-black shadow-[0_6px_14px_rgb(27_58_92/0.08)]">
                     <span aria-hidden="true">←</span> Mon parcours
                 </button>
-                <div className="flex min-w-0 flex-1 flex-col leading-tight xl:max-w-[260px]">
+                <div className="flex min-w-[170px] flex-1 flex-col leading-tight xl:max-w-[260px]">
                     <span className="text-[13px] font-black text-[#B45309]">SÉANCE {seance.n} · {contenu.motARetenir}</span>
                     <span className="line-clamp-2 text-[clamp(16px,2.2dvh,19px)] font-black">{contenu.titre}</span>
                 </div>
@@ -191,6 +192,7 @@ function ContenuEtape({ etape, ...p }: { etape: EtapeId } & EtapeProps): ReactNo
         case "intro": return <Intro {...p} />;
         case "video": return <Video {...p} />;
         case "lecon": return <Lecon {...p} />;
+        case "act": return <Activite {...p} />;
     }
     return (
         <div className="grid flex-1 place-items-center rounded-3xl border-2 border-dashed border-[#1B3A5C]/15 p-6 text-center">

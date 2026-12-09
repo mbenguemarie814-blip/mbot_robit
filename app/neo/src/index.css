@@ -267,3 +267,8 @@ button:disabled {
     padding-bottom: 24px;
   }
 }
+
+/* Activité : un bloc touché trop tôt remue doucement */
+@keyframes ge-secoue { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.ge-secoue { animation: ge-secoue 0.4s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .ge-secoue { animation: none; } }
