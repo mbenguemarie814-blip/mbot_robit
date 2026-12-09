@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:03.131
+Séance 6 : de la mesure à la décision.
+
+2
+00:00:03.631 --> 00:00:07.683
+Aujourd’hui, une grande question : comment la machine décide-t-elle d’arroser ?
+
+3
+00:00:09.183 --> 00:00:10.472
+Observe ce jardin.
+
+4
+00:00:10.972 --> 00:00:13.433
+Le capteur mesure, la pompe est prête.
+
+5
+00:00:13.933 --> 00:00:17.033
+Mais qui dit à la pompe quand arroser ? Réfléchis un instant…
+
+6
+00:00:17.533 --> 00:00:19.623
+C’est une recette : un algorithme.
+
+7
+00:00:22.323 --> 00:00:24.668
+Première idée : un algorithme.
+
+8
+00:00:25.168 --> 00:00:27.676
+Un algorithme, c’est une suite d’étapes.
+
+9
+00:00:28.176 --> 00:00:30.126
+Elles sont toujours dans le bon ordre.
+
+10
+00:00:30.626 --> 00:00:34.434
+Comme une recette de cuisine : on ne cuit pas le gâteau avant de mélanger !
+
+11
+00:00:36.234 --> 00:00:38.266
+Deuxième idée : la décision.
+
+12
+00:00:38.766 --> 00:00:40.705
+D’abord, je mesure l’humidité.
+
+13
+00:00:41.205 --> 00:00:44.130
+Puis je me pose une question : la terre est-elle sèche ?
+
+14
+00:00:44.630 --> 00:00:47.533
+Si oui, j’arrose. Sinon, j’attends.
+
+15
+00:00:49.833 --> 00:00:51.714
+Troisième idée : répéter.
+
+16
+00:00:52.214 --> 00:00:54.013
+La terre sèche petit à petit.
+
+17
+00:00:54.513 --> 00:00:58.484
+Alors l’algorithme recommence sans arrêt : mesurer, décider, agir.
+
+18
+00:00:58.984 --> 00:01:01.329
+Ainsi, la plante est surveillée jour et nuit.
+
+19
+00:01:03.129 --> 00:01:05.114
+Voici l’algorithme dans Scratch.
+
+20
+00:01:05.614 --> 00:01:07.031
+On répète sans arrêt :
+
+21
+00:01:07.531 --> 00:01:12.210
+si l’humidité est plus petite que trente, alors on allume la pompe. Sinon, on l’éteint.
+
+22
+00:01:14.710 --> 00:01:16.254
+Retenons l’essentiel.
+
+23
+00:01:16.754 --> 00:01:21.398
+Un algorithme, ce sont des étapes dans l’ordre, avec des décisions, que l’on répète.
+
+24
+00:01:23.898 --> 00:01:26.719
+Vérifions. Un algorithme, c’est quoi ?
+
+25
+00:01:27.219 --> 00:01:29.703
+Une suite d’étapes, dans le bon ordre !
+
+26
+00:01:30.203 --> 00:01:31.922
+Et si la terre est sèche ?
+
+27
+00:01:32.422 --> 00:01:33.548
+Alors on arrose !
+
+28
+00:01:35.648 --> 00:01:38.109
+Le mot à retenir : algorithme.
+
+29
+00:01:38.609 --> 00:01:42.522
+Un algorithme, ce sont des étapes dans le bon ordre, comme une recette.
+
+30
+00:01:44.822 --> 00:01:46.575
+Bravo, tu as bien suivi !
+
+31
+00:01:47.075 --> 00:01:50.535
+Dans la mission, tu vas écrire puis tester ton algorithme.
+
+32
+00:01:51.035 --> 00:01:52.172
+À toi de jouer !

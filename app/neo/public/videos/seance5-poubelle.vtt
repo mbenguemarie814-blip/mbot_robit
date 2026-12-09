@@ -1,0 +1,125 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:03.398
+Séance 5 : mesurer et faire bouger.
+
+2
+00:00:03.898 --> 00:00:09.146
+Aujourd’hui, une grande question : comment faire bouger le couvercle, juste comme il faut ?
+
+3
+00:00:10.646 --> 00:00:12.201
+Observe ce couvercle.
+
+4
+00:00:12.701 --> 00:00:15.790
+Il doit s’ouvrir assez pour jeter un déchet, mais pas trop.
+
+5
+00:00:16.290 --> 00:00:19.796
+Comment le moteur sait-il jusqu’où tourner ? Réfléchis un instant…
+
+6
+00:00:20.296 --> 00:00:22.734
+Il utilise une mesure : l’angle.
+
+7
+00:00:25.434 --> 00:00:27.524
+Première idée : le servomoteur.
+
+8
+00:00:28.024 --> 00:00:30.265
+C’est un petit moteur qui tourne.
+
+9
+00:00:30.765 --> 00:00:34.457
+Sa particularité : il s’arrête pile à l’angle qu’on lui demande.
+
+10
+00:00:34.957 --> 00:00:36.605
+On le commande avec un programme.
+
+11
+00:00:38.405 --> 00:00:40.448
+Deuxième idée : l’angle.
+
+12
+00:00:40.948 --> 00:00:43.329
+Zéro degré : le couvercle est fermé.
+
+13
+00:00:43.829 --> 00:00:46.209
+Quarante-cinq degrés : il est à moitié ouvert.
+
+14
+00:00:46.709 --> 00:00:49.112
+Quatre-vingt-dix degrés : il est grand ouvert !
+
+15
+00:00:50.912 --> 00:00:53.431
+Troisième idée : commander le moteur.
+
+16
+00:00:53.931 --> 00:00:56.149
+Dans le programme, on choisit l’angle.
+
+17
+00:00:56.649 --> 00:01:01.502
+On ouvre à quatre-vingt-dix degrés, on attend deux secondes, puis on referme à zéro.
+
+18
+00:01:04.002 --> 00:01:05.650
+Retenons l’essentiel.
+
+19
+00:01:06.150 --> 00:01:11.131
+Le servomoteur tourne jusqu’à l’angle choisi par le programme, mesuré en degrés.
+
+20
+00:01:13.631 --> 00:01:16.499
+Vérifions. Pour ouvrir grand, quel angle ?
+
+21
+00:01:16.999 --> 00:01:18.229
+Quatre-vingt-dix degrés !
+
+22
+00:01:18.729 --> 00:01:19.867
+Et pour refermer ?
+
+23
+00:01:20.367 --> 00:01:21.482
+Zéro degré !
+
+24
+00:01:23.582 --> 00:01:25.753
+Le mot à retenir : mesure.
+
+25
+00:01:26.253 --> 00:01:31.175
+Une mesure, c’est un nombre qui dit combien. Ici, l’angle se mesure en degrés.
+
+26
+00:01:33.475 --> 00:01:34.416
+Et ensuite ?
+
+27
+00:01:34.916 --> 00:01:38.770
+Bientôt, le capteur de distance donnera l’ordre au servomoteur :
+
+28
+00:01:39.270 --> 00:01:42.184
+quelqu’un approche ? Hop, quatre-vingt-dix degrés !
+
+29
+00:01:44.484 --> 00:01:46.214
+Bravo, tu as bien suivi !
+
+30
+00:01:46.714 --> 00:01:50.313
+Dans la mission, tu vas trouver le bon angle pour ouvrir le couvercle.
+
+31
+00:01:50.813 --> 00:01:51.731
+À toi de jouer !

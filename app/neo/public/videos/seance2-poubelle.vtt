@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.818
+Séance 2 : l’atelier Scratch.
+
+2
+00:00:03.318 --> 00:00:07.625
+Aujourd’hui, une grande question : comment créer un jeu pour apprendre à trier ?
+
+3
+00:00:09.125 --> 00:00:10.773
+Observe ces trois poubelles.
+
+4
+00:00:11.273 --> 00:00:13.375
+Pour bien trier, il faut s’entraîner.
+
+5
+00:00:13.875 --> 00:00:17.207
+Et si on créait notre propre jeu ? Réfléchis un instant…
+
+6
+00:00:17.707 --> 00:00:20.354
+Pour ça, nous allons programmer avec Scratch.
+
+7
+00:00:23.054 --> 00:00:24.970
+Première idée : Scratch.
+
+8
+00:00:25.470 --> 00:00:29.638
+Dans Scratch, on programme avec des blocs qui s’emboîtent, comme des Lego.
+
+9
+00:00:30.138 --> 00:00:32.541
+Le drapeau vert lance le programme.
+
+10
+00:00:33.041 --> 00:00:34.457
+Le carré rouge l’arrête.
+
+11
+00:00:36.257 --> 00:00:38.219
+Deuxième idée : l’ordre compte.
+
+12
+00:00:38.719 --> 00:00:41.808
+L’ordinateur lit les blocs de haut en bas, un par un.
+
+13
+00:00:42.308 --> 00:00:45.280
+D’abord le chapeau jaune : quand le drapeau est cliqué.
+
+14
+00:00:45.780 --> 00:00:48.914
+Puis les actions, dans l’ordre où on les a placées.
+
+15
+00:00:51.414 --> 00:00:53.992
+Troisième idée : le bloc « si … alors ».
+
+16
+00:00:54.492 --> 00:00:57.058
+Il permet à l’ordinateur de prendre une décision.
+
+17
+00:00:57.558 --> 00:01:01.017
+Si le déchet touche la bonne poubelle, alors on gagne un point.
+
+18
+00:01:01.517 --> 00:01:03.236
+Sinon, on réessaie !
+
+19
+00:01:05.536 --> 00:01:07.300
+Voici le programme complet.
+
+20
+00:01:07.800 --> 00:01:10.250
+Quand le drapeau est cliqué, on répète sans arrêt :
+
+21
+00:01:10.750 --> 00:01:14.047
+si le déchet touche le bac vert, alors on ajoute un point.
+
+22
+00:01:16.547 --> 00:01:18.161
+Retenons l’essentiel.
+
+23
+00:01:18.661 --> 00:01:24.037
+Le drapeau vert lance le programme, les blocs se lisent dans l’ordre, et « si … alors » permet de décider.
+
+24
+00:01:26.537 --> 00:01:29.079
+Vérifions. Quel bloc démarre le programme ?
+
+25
+00:01:29.579 --> 00:01:32.168
+Le bloc jaune : quand le drapeau est cliqué !
+
+26
+00:01:32.668 --> 00:01:34.224
+Et quand gagne-t-on un point ?
+
+27
+00:01:34.724 --> 00:01:36.686
+Quand le déchet va dans la bonne poubelle !
+
+28
+00:01:38.786 --> 00:01:41.526
+Le mot à retenir : si, alors.
+
+29
+00:01:42.026 --> 00:01:44.151
+Si c’est vrai, alors l’ordinateur agit.
+
+30
+00:01:46.451 --> 00:01:48.192
+Bravo, tu as bien suivi !
+
+31
+00:01:48.692 --> 00:01:51.420
+Dans la mission, tu vas programmer le jeu du tri.
+
+32
+00:01:51.920 --> 00:01:52.826
+À toi de jouer !

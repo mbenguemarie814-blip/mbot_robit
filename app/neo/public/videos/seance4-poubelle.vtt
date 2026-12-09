@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:04.060
+Séance 4 : circuits et système automatique.
+
+2
+00:00:04.560 --> 00:00:09.227
+Aujourd’hui, une grande question : quelles pièces permettent à la poubelle de s’ouvrir toute seule ?
+
+3
+00:00:10.727 --> 00:00:12.318
+Observe cette poubelle.
+
+4
+00:00:12.818 --> 00:00:15.627
+Elle doit voir, réfléchir, puis bouger.
+
+5
+00:00:16.127 --> 00:00:19.691
+Comme toi ! Comment fais-tu pour attraper un ballon ? Réfléchis un instant…
+
+6
+00:00:20.191 --> 00:00:23.779
+Tes yeux voient, ton cerveau décide, tes muscles bougent.
+
+7
+00:00:26.479 --> 00:00:29.521
+Première idée : trois amis travaillent ensemble.
+
+8
+00:00:30.021 --> 00:00:33.411
+L’œil, c’est le capteur : il voit si quelqu’un approche.
+
+9
+00:00:33.911 --> 00:00:38.276
+Le cerveau, c’est la carte électronique et son programme : il décide.
+
+10
+00:00:38.776 --> 00:00:42.747
+Le moteur, c’est le servomoteur : il ouvre le couvercle.
+
+11
+00:00:44.547 --> 00:00:46.637
+Deuxième idée : l’ordre est important.
+
+12
+00:00:47.137 --> 00:00:48.472
+D’abord, l’œil voit.
+
+13
+00:00:48.972 --> 00:00:51.015
+Ensuite, le cerveau décide.
+
+14
+00:00:51.515 --> 00:00:52.990
+Enfin, le moteur agit.
+
+15
+00:00:55.290 --> 00:00:58.215
+Troisième idée : tout est relié par un circuit.
+
+16
+00:00:58.715 --> 00:01:00.062
+La pile donne l’énergie.
+
+17
+00:01:00.562 --> 00:01:02.478
+Les fils relient les pièces entre elles.
+
+18
+00:01:02.978 --> 00:01:05.915
+Si un fil est débranché, plus rien ne marche !
+
+19
+00:01:07.715 --> 00:01:09.352
+Retenons l’essentiel.
+
+20
+00:01:09.852 --> 00:01:14.078
+L’œil voit, le cerveau décide, le moteur agit. Et un circuit relie le tout.
+
+21
+00:01:16.578 --> 00:01:20.247
+Vérifions. Le capteur de distance, c’est quel ami ?
+
+22
+00:01:20.747 --> 00:01:21.443
+L’œil !
+
+23
+00:01:21.943 --> 00:01:23.348
+Et qui décide d’ouvrir ?
+
+24
+00:01:23.848 --> 00:01:26.542
+Le cerveau : la carte et son programme !
+
+25
+00:01:28.642 --> 00:01:31.022
+Le mot à retenir : circuit.
+
+26
+00:01:31.522 --> 00:01:35.736
+Un circuit, c’est un chemin fermé où le courant fait le tour, comme une ronde.
+
+27
+00:01:38.036 --> 00:01:39.615
+Et quand tout est relié ?
+
+28
+00:01:40.115 --> 00:01:43.076
+Je m’approche… l’œil me voit, le cerveau décide…
+
+29
+00:01:43.576 --> 00:01:45.561
+et le moteur ouvre le couvercle !
+
+30
+00:01:47.861 --> 00:01:49.568
+Bravo, tu as bien suivi !
+
+31
+00:01:50.068 --> 00:01:54.212
+Dans la mission, tu vas relier l’œil, le cerveau et le moteur dans Scratch.
+
+32
+00:01:54.712 --> 00:01:55.722
+À toi de jouer !

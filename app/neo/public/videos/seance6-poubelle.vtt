@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:03.607
+Séance 6 : de la mesure à la décision.
+
+2
+00:00:04.107 --> 00:00:08.298
+Aujourd’hui, une grande question : comment la poubelle décide-t-elle de s’ouvrir ?
+
+3
+00:00:09.798 --> 00:00:11.180
+Observe cette poubelle.
+
+4
+00:00:11.680 --> 00:00:13.851
+Le capteur voit, le moteur est prêt.
+
+5
+00:00:14.351 --> 00:00:17.729
+Mais qui dit au moteur quand ouvrir ? Réfléchis un instant…
+
+6
+00:00:18.229 --> 00:00:20.447
+C’est une recette : un algorithme.
+
+7
+00:00:23.147 --> 00:00:25.550
+Première idée : un algorithme.
+
+8
+00:00:26.050 --> 00:00:28.732
+Un algorithme, c’est une suite d’étapes.
+
+9
+00:00:29.232 --> 00:00:31.043
+Elles sont toujours dans le bon ordre.
+
+10
+00:00:31.543 --> 00:00:35.444
+Comme une recette de cuisine : on ne cuit pas le gâteau avant de mélanger !
+
+11
+00:00:37.244 --> 00:00:39.334
+Deuxième idée : la décision.
+
+12
+00:00:39.834 --> 00:00:41.819
+D’abord, je mesure la distance.
+
+13
+00:00:42.319 --> 00:00:45.338
+Puis je me pose une question : quelqu’un est-il tout près ?
+
+14
+00:00:45.838 --> 00:00:48.764
+Si oui, j’ouvre. Sinon, je ferme.
+
+15
+00:00:51.064 --> 00:00:52.712
+Troisième idée : répéter.
+
+16
+00:00:53.212 --> 00:00:55.348
+Les élèves arrivent à n’importe quel moment.
+
+17
+00:00:55.848 --> 00:00:59.715
+Alors l’algorithme recommence sans arrêt : mesurer, décider, agir.
+
+18
+00:01:00.215 --> 00:01:02.490
+Ainsi, la poubelle est toujours prête.
+
+19
+00:01:04.290 --> 00:01:06.345
+Voici l’algorithme dans Scratch.
+
+20
+00:01:06.845 --> 00:01:08.052
+On répète sans arrêt :
+
+21
+00:01:08.552 --> 00:01:13.220
+si la distance est plus petite que vingt, alors le servomoteur ouvre. Sinon, il ferme.
+
+22
+00:01:15.720 --> 00:01:17.322
+Retenons l’essentiel.
+
+23
+00:01:17.822 --> 00:01:22.663
+Un algorithme, ce sont des étapes dans l’ordre, avec des décisions, que l’on répète.
+
+24
+00:01:25.163 --> 00:01:27.741
+Vérifions. Un algorithme, c’est quoi ?
+
+25
+00:01:28.241 --> 00:01:30.644
+Une suite d’étapes, dans le bon ordre !
+
+26
+00:01:31.144 --> 00:01:32.688
+Et si quelqu’un est tout près ?
+
+27
+00:01:33.188 --> 00:01:34.837
+Alors on ouvre !
+
+28
+00:01:36.937 --> 00:01:39.595
+Le mot à retenir : algorithme.
+
+29
+00:01:40.095 --> 00:01:44.147
+Un algorithme, ce sont des étapes dans le bon ordre, comme une recette.
+
+30
+00:01:46.447 --> 00:01:48.247
+Bravo, tu as bien suivi !
+
+31
+00:01:48.747 --> 00:01:52.044
+Dans la mission, tu vas écrire puis tester ton algorithme.
+
+32
+00:01:52.544 --> 00:01:53.566
+À toi de jouer !

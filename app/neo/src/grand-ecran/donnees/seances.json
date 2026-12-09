@@ -78,7 +78,10 @@
               "Comment une plante boit l’eau",
               "Pourquoi elle a besoin de lumière",
               "Comment Néo pourrait l’aider"
-            ]
+            ],
+            "url": "/videos/seance1-jardin.mp4",
+            "sousTitres": "/videos/seance1-jardin.vtt",
+            "affiche": "/videos/seance1-jardin.jpg"
           },
           "lecon": [
             {
@@ -210,7 +213,10 @@
               "Les déchets qu’on trouve dans la cour",
               "Les 3 familles de déchets",
               "Comment Néo pourrait aider"
-            ]
+            ],
+            "url": "/videos/seance1-poubelle.mp4",
+            "sousTitres": "/videos/seance1-poubelle.vtt",
+            "affiche": "/videos/seance1-poubelle.jpg"
           },
           "lecon": [
             {
@@ -360,7 +366,10 @@
               "Le drapeau vert lance le programme",
               "Les blocs s’emboîtent de haut en bas",
               "Le bloc « si … alors » fait réfléchir"
-            ]
+            ],
+            "url": "/videos/seance2-jardin.mp4",
+            "sousTitres": "/videos/seance2-jardin.vtt",
+            "affiche": "/videos/seance2-jardin.jpg"
           },
           "lecon": [
             {
@@ -454,7 +463,10 @@
               "Le drapeau vert lance le programme",
               "Les blocs s’emboîtent de haut en bas",
               "Le bloc « si … alors » fait réfléchir"
-            ]
+            ],
+            "url": "/videos/seance2-poubelle.mp4",
+            "sousTitres": "/videos/seance2-poubelle.vtt",
+            "affiche": "/videos/seance2-poubelle.jpg"
           },
           "lecon": [
             {
@@ -561,7 +573,10 @@
               "Un capteur mesure, il ne fait rien d’autre",
               "Il donne un nombre : la mesure",
               "Le programme décide quoi faire"
-            ]
+            ],
+            "url": "/videos/seance3-jardin.mp4",
+            "sousTitres": "/videos/seance3-jardin.vtt",
+            "affiche": "/videos/seance3-jardin.jpg"
           },
           "lecon": [
             {
@@ -693,7 +708,10 @@
               "Un capteur mesure, il ne fait rien d’autre",
               "Il donne un nombre : la distance",
               "Le programme décide quoi faire"
-            ]
+            ],
+            "url": "/videos/seance3-poubelle.mp4",
+            "sousTitres": "/videos/seance3-poubelle.vtt",
+            "affiche": "/videos/seance3-poubelle.jpg"
           },
           "lecon": [
             {
@@ -838,7 +856,10 @@
               "La pile donne l’énergie",
               "Le courant fait le tour du circuit",
               "Un fil débranché : tout s’arrête"
-            ]
+            ],
+            "url": "/videos/seance4-jardin.mp4",
+            "sousTitres": "/videos/seance4-jardin.vtt",
+            "affiche": "/videos/seance4-jardin.jpg"
           },
           "lecon": [
             {
@@ -970,7 +991,10 @@
               "L’œil : le capteur qui voit",
               "Le cerveau : la carte et le programme",
               "Le moteur : il fait bouger le couvercle"
-            ]
+            ],
+            "url": "/videos/seance4-poubelle.mp4",
+            "sousTitres": "/videos/seance4-poubelle.vtt",
+            "affiche": "/videos/seance4-poubelle.jpg"
           },
           "lecon": [
             {
@@ -1120,7 +1144,10 @@
               "Planter le capteur dans la terre",
               "Lire le nombre affiché",
               "Petit nombre = sec, grand nombre = mouillé"
-            ]
+            ],
+            "url": "/videos/seance5-jardin.mp4",
+            "sousTitres": "/videos/seance5-jardin.vtt",
+            "affiche": "/videos/seance5-jardin.jpg"
           },
           "lecon": [
             {
@@ -1252,7 +1279,10 @@
               "Le servomoteur tourne en degrés",
               "0° = fermé, 90° = grand ouvert",
               "On choisit l’angle dans le programme"
-            ]
+            ],
+            "url": "/videos/seance5-poubelle.mp4",
+            "sousTitres": "/videos/seance5-poubelle.vtt",
+            "affiche": "/videos/seance5-poubelle.jpg"
           },
           "lecon": [
             {
@@ -1387,7 +1417,10 @@
               "Un algorithme, c’est une suite d’étapes",
               "Si la terre est sèche, alors on arrose",
               "L’ordre des étapes est important"
-            ]
+            ],
+            "url": "/videos/seance6-jardin.mp4",
+            "sousTitres": "/videos/seance6-jardin.vtt",
+            "affiche": "/videos/seance6-jardin.jpg"
           },
           "lecon": [
             {
@@ -1481,7 +1514,10 @@
               "Un algorithme, c’est une suite d’étapes",
               "Si quelqu’un est proche, alors on ouvre",
               "L’ordre des étapes est important"
-            ]
+            ],
+            "url": "/videos/seance6-poubelle.mp4",
+            "sousTitres": "/videos/seance6-poubelle.vtt",
+            "affiche": "/videos/seance6-poubelle.jpg"
           },
           "lecon": [
             {

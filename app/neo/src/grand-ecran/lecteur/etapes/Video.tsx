@@ -1,8 +1,10 @@
 // ─── Étape 2 : Vidéo ────────────────────────────────────────────────────────
 // Lecteur 16/9 avec sous-titres (CC) et 3 points « 👀 Regarde bien ».
-// Les vraies vidéos viendront plus tard : si le JSON donne `video.url`
-// (et `video.sousTitres`, fichier .vtt), on les lit ; sinon, une vidéo
-// d'attente : Néo présente les 3 points, en sous-titres.
+// Si le JSON donne `video.url`, on lit la vraie vidéo (public/videos/), avec
+// son image d'aperçu (`affiche`) et le fichier de sous-titres (`sousTitres`).
+// Les sous-titres sont déjà incrustés dans l'image des vidéos : le .vtt est
+// joint mais pas affiché d'office (sinon le texte serait en double).
+// Sans url, une vidéo d'attente : Néo présente les 3 points, en sous-titres.
 
 import { useEffect, useRef, useState } from "react";
 import type { EtapeProps } from "../Lecteur";
@@ -10,32 +12,62 @@ import type { EtapeProps } from "../Lecteur";
 const PAR_POINT = 5; // secondes par point dans la vidéo d'attente
 
 export function Video({ projet }: EtapeProps) {
-    const v = projet.video as typeof projet.video & { url?: string; sousTitres?: string };
+    const v = projet.video;
     return (
         <div className="@container flex min-h-0 flex-1">
-            <div className="flex min-h-0 flex-1 items-start gap-6 @max-[640px]:flex-col @max-[640px]:gap-4">
+            <div className="flex min-h-0 flex-1 items-start gap-6 @max-[640px]:flex-col @max-[640px]:items-stretch @max-[640px]:gap-3">
                 <div className="w-[62%] shrink-0 @max-[640px]:w-full">
                     {v.url ? (
-                        <video controls className="aspect-video w-full rounded-[24px] bg-black" src={v.url}>
-                            {v.sousTitres && <track kind="captions" srcLang="fr" label="Français" src={v.sousTitres} default />}
-                        </video>
+                        <VraieVideo url={v.url} sousTitres={v.sousTitres} affiche={v.affiche} titre={v.titre} />
                     ) : (
                         <VideoAttente titre={v.titre} points={v.aRegarder} />
                     )}
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                <div className="flex min-w-0 flex-1 flex-col gap-2.5 @max-[640px]:gap-1.5">
                     <p className="m-0 text-[18px] font-black"><span aria-hidden="true">👀</span> Regarde bien&nbsp;:</p>
-                    <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
+                    <ol className="m-0 flex list-none flex-col gap-2.5 p-0 @max-[640px]:gap-1.5">
                         {v.aRegarder.map((p, i) => (
-                            <li key={p} className="flex items-center gap-3 rounded-2xl bg-[#EEF4FF] px-4 py-3 text-[16px] font-extrabold">
+                            <li key={p} className="flex items-center gap-3 rounded-2xl bg-[#EEF4FF] px-4 py-3 text-[16px] font-extrabold @max-[640px]:py-1.5 @max-[640px]:text-[15px]">
                                 <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#2563EB] text-sm font-black text-white">{i + 1}</span>
                                 {p}
                             </li>
                         ))}
                     </ol>
-                    <p className="m-0 text-[13px] font-bold text-[#5B6F86]"><span aria-hidden="true">🔤</span> Sous-titres en français · <span aria-hidden="true">🔊</span> Son activé</p>
+                    <p className="m-0 text-[13px] font-bold text-[#5B6F86]"><span aria-hidden="true">🔤</span> Sous-titres en français{v.url ? " dans la vidéo" : ""} · <span aria-hidden="true">🔊</span> Monte le son</p>
                 </div>
             </div>
+        </div>
+    );
+}
+
+function VraieVideo({ url, sousTitres, affiche, titre }: { url: string; sousTitres?: string; affiche?: string; titre: string }) {
+    const ref = useRef<HTMLVideoElement>(null);
+    const [lancee, setLancee] = useState(false);
+    const lancer = () => { setLancee(true); void ref.current?.play(); };
+    return (
+        <div className="relative overflow-hidden rounded-[24px] bg-black">
+            <video
+                ref={ref}
+                src={url}
+                poster={affiche}
+                controls={lancee}
+                playsInline
+                preload="metadata"
+                aria-label={`Vidéo : ${titre}`}
+                onPlay={() => setLancee(true)}
+                className="block aspect-video w-full"
+            >
+                {sousTitres && <track kind="captions" srcLang="fr" label="Français" src={sousTitres} />}
+            </video>
+            {!lancee && (
+                <button
+                    onClick={lancer}
+                    aria-label={`Lire la vidéo « ${titre} »`}
+                    className="ge-btn absolute bottom-[8%] left-[5%] grid size-[clamp(56px,9dvh,74px)] place-items-center rounded-full bg-[#FACC15] text-[#3A2400] shadow-[0_6px_0_#D9A400]"
+                >
+                    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+                </button>
+            )}
         </div>
     );
 }

@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.980
+Séance 2 : l’atelier Scratch.
+
+2
+00:00:03.480 --> 00:00:07.694
+Aujourd’hui, une grande question : comment faire parler une plante quand elle a soif ?
+
+3
+00:00:09.194 --> 00:00:10.541
+Observe cette plante.
+
+4
+00:00:11.041 --> 00:00:13.328
+Elle a soif, mais elle ne peut pas le dire.
+
+5
+00:00:13.828 --> 00:00:17.369
+Et si un ordinateur parlait pour elle ? Réfléchis un instant…
+
+6
+00:00:17.869 --> 00:00:20.493
+Pour ça, nous allons programmer avec Scratch.
+
+7
+00:00:23.193 --> 00:00:25.167
+Première idée : Scratch.
+
+8
+00:00:25.667 --> 00:00:29.603
+Dans Scratch, on programme avec des blocs qui s’emboîtent, comme des Lego.
+
+9
+00:00:30.103 --> 00:00:32.309
+Le drapeau vert lance le programme.
+
+10
+00:00:32.809 --> 00:00:34.411
+Le carré rouge l’arrête.
+
+11
+00:00:36.211 --> 00:00:38.289
+Deuxième idée : l’ordre compte.
+
+12
+00:00:38.789 --> 00:00:41.854
+L’ordinateur lit les blocs de haut en bas, un par un.
+
+13
+00:00:42.354 --> 00:00:45.280
+D’abord le chapeau jaune : quand le drapeau est cliqué.
+
+14
+00:00:45.780 --> 00:00:48.427
+Puis les actions, dans l’ordre où on les a placées.
+
+15
+00:00:50.927 --> 00:00:53.272
+Troisième idée : le bloc « si … alors ».
+
+16
+00:00:53.772 --> 00:00:56.268
+Il permet à l’ordinateur de prendre une décision.
+
+17
+00:00:56.768 --> 00:00:59.264
+Si la plante a soif, alors elle le dit.
+
+18
+00:00:59.764 --> 00:01:01.576
+Sinon, elle ne dit rien.
+
+19
+00:01:03.876 --> 00:01:05.594
+Voici le programme complet.
+
+20
+00:01:06.094 --> 00:01:08.857
+Quand le drapeau est cliqué, on répète sans arrêt :
+
+21
+00:01:09.357 --> 00:01:12.875
+si l’eau est plus petite que trente, alors la plante dit : j’ai soif !
+
+22
+00:01:15.375 --> 00:01:17.035
+Retenons l’essentiel.
+
+23
+00:01:17.535 --> 00:01:22.945
+Le drapeau vert lance le programme, les blocs se lisent dans l’ordre, et « si … alors » permet de décider.
+
+24
+00:01:25.445 --> 00:01:28.278
+Vérifions. Quel bloc démarre le programme ?
+
+25
+00:01:28.778 --> 00:01:31.239
+Le bloc jaune : quand le drapeau est cliqué !
+
+26
+00:01:31.739 --> 00:01:33.423
+Et quand la plante dit-elle « j’ai soif » ?
+
+27
+00:01:33.923 --> 00:01:35.177
+Quand l’eau est basse !
+
+28
+00:01:37.277 --> 00:01:39.843
+Le mot à retenir : si, alors.
+
+29
+00:01:40.343 --> 00:01:42.595
+Si c’est vrai, alors l’ordinateur agit.
+
+30
+00:01:44.895 --> 00:01:46.590
+Bravo, tu as bien suivi !
+
+31
+00:01:47.090 --> 00:01:49.923
+Dans la mission, tu vas programmer la plante qui a soif.
+
+32
+00:01:50.423 --> 00:01:51.444
+À toi de jouer !

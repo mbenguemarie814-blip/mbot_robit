@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.945
+Séance 3 : les capteurs.
+
+2
+00:00:03.445 --> 00:00:08.194
+Aujourd’hui, une grande question : comment savoir si la terre est sèche, sans la toucher ?
+
+3
+00:00:09.694 --> 00:00:11.157
+Observe cette plante.
+
+4
+00:00:11.657 --> 00:00:15.186
+Nous, on touche la terre avec le doigt pour savoir si elle est sèche.
+
+5
+00:00:15.686 --> 00:00:19.215
+Mais une machine, comment fait-elle ? Réfléchis un instant…
+
+6
+00:00:19.715 --> 00:00:21.190
+Elle utilise un capteur.
+
+7
+00:00:23.890 --> 00:00:27.036
+Première idée : un capteur est un sens.
+
+8
+00:00:27.536 --> 00:00:31.240
+Nous avons des yeux, des oreilles, une peau pour sentir le monde.
+
+9
+00:00:31.740 --> 00:00:33.864
+La machine, elle, a des capteurs.
+
+10
+00:00:34.364 --> 00:00:37.116
+Un capteur observe et mesure ce qui l’entoure.
+
+11
+00:00:38.916 --> 00:00:41.459
+Deuxième idée : le capteur d’humidité.
+
+12
+00:00:41.959 --> 00:00:44.548
+On le plante dans la terre : il sent l’eau.
+
+13
+00:00:45.048 --> 00:00:48.449
+Il donne un nombre. Un petit nombre : la terre est sèche.
+
+14
+00:00:48.949 --> 00:00:50.946
+Un grand nombre : la terre est mouillée.
+
+15
+00:00:52.746 --> 00:00:55.335
+Troisième idée : mesurer n’est pas agir.
+
+16
+00:00:55.835 --> 00:00:57.913
+Le capteur mesure. C’est tout !
+
+17
+00:00:58.413 --> 00:01:01.374
+C’est le programme qui lit la mesure et qui décide.
+
+18
+00:01:01.874 --> 00:01:04.138
+Et c’est la pompe qui agit, en arrosant.
+
+19
+00:01:06.438 --> 00:01:07.982
+Retenons l’essentiel.
+
+20
+00:01:08.482 --> 00:01:13.648
+Un capteur est un sens pour la machine : il donne une mesure, et le programme décide.
+
+21
+00:01:16.148 --> 00:01:20.200
+Vérifions. Le capteur affiche dix. La terre est-elle sèche ?
+
+22
+00:01:20.700 --> 00:01:22.616
+Oui ! Petit nombre, peu d’eau.
+
+23
+00:01:23.116 --> 00:01:24.974
+Et qui décide d’arroser ?
+
+24
+00:01:25.474 --> 00:01:28.771
+Le programme ! Le capteur, lui, mesure seulement.
+
+25
+00:01:30.871 --> 00:01:33.100
+Le mot à retenir : capteur.
+
+26
+00:01:33.600 --> 00:01:37.524
+Un capteur, c’est un sens du robot : il mesure ce qui l’entoure.
+
+27
+00:01:39.824 --> 00:01:40.962
+Et dans Scratch ?
+
+28
+00:01:41.462 --> 00:01:43.540
+On lit la valeur du capteur dans un bloc.
+
+29
+00:01:44.040 --> 00:01:47.883
+Si l’humidité est plus petite que trente, alors la plante dit : j’ai soif !
+
+30
+00:01:50.383 --> 00:01:52.008
+Bravo, tu as bien suivi !
+
+31
+00:01:52.508 --> 00:01:56.363
+Dans la mission, tu vas faire réagir la plante au capteur d’humidité.
+
+32
+00:01:56.863 --> 00:01:57.989
+À toi de jouer !

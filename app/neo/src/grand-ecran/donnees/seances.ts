@@ -22,7 +22,8 @@ export type Activite =
 
 export interface ContenuProjet {
     intro: { histoire: string; mission: string; objectifs: string[] };
-    video: { titre: string; aRegarder: string[] };
+    /** url, sousTitres (.vtt) et affiche (image) : la vraie vidéo ; sans url, vidéo d'attente. */
+    video: { titre: string; aRegarder: string[]; url?: string; sousTitres?: string; affiche?: string };
     lecon: { icone: string; titre: string; texte: string }[];
     activite: Activite;
     quiz: { question: string; choix: string[]; bonneReponse: number; explication: string }[];

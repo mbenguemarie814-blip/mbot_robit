@@ -1,0 +1,121 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:03.526
+Séance 4 : circuits et système automatique.
+
+2
+00:00:04.026 --> 00:00:08.217
+Aujourd’hui, une grande question : comment l’électricité fait-elle marcher la pompe ?
+
+3
+00:00:09.717 --> 00:00:10.901
+Observe cette pompe.
+
+4
+00:00:11.401 --> 00:00:13.607
+Elle est prête à arroser… mais elle ne marche pas.
+
+5
+00:00:14.107 --> 00:00:16.592
+Que lui manque-t-il ? Réfléchis un instant…
+
+6
+00:00:17.092 --> 00:00:19.936
+Il lui manque de l’énergie : l’électricité.
+
+7
+00:00:22.636 --> 00:00:25.155
+Première idée : les éléments d’un circuit.
+
+8
+00:00:25.655 --> 00:00:27.107
+La pile donne l’énergie.
+
+9
+00:00:27.607 --> 00:00:29.360
+Les fils transportent le courant.
+
+10
+00:00:29.860 --> 00:00:32.867
+Et la pompe utilise cette énergie pour fonctionner.
+
+11
+00:00:34.667 --> 00:00:37.024
+Deuxième idée : fermé ou ouvert ?
+
+12
+00:00:37.524 --> 00:00:42.272
+Quand le circuit forme une boucle complète, il est fermé : le courant fait le tour.
+
+13
+00:00:42.772 --> 00:00:46.174
+S’il y a une coupure, le circuit est ouvert : tout s’arrête.
+
+14
+00:00:47.974 --> 00:00:50.029
+Troisième idée : l’interrupteur.
+
+15
+00:00:50.529 --> 00:00:53.141
+Il ouvre ou ferme le circuit, comme une porte.
+
+16
+00:00:53.641 --> 00:00:56.485
+Je ferme l’interrupteur : la pompe démarre !
+
+17
+00:00:58.785 --> 00:01:00.399
+Retenons l’essentiel.
+
+18
+00:01:00.899 --> 00:01:05.648
+Un circuit, c’est une pile, des fils et une pompe, reliés en boucle fermée.
+
+19
+00:01:08.148 --> 00:01:11.364
+Vérifions. Un fil est débranché. Que se passe-t-il ?
+
+20
+00:01:11.864 --> 00:01:14.464
+La pompe s’arrête ! Le circuit est ouvert.
+
+21
+00:01:14.964 --> 00:01:16.334
+Et qui donne l’énergie ?
+
+22
+00:01:16.834 --> 00:01:17.763
+La pile !
+
+23
+00:01:19.863 --> 00:01:22.046
+Le mot à retenir : circuit.
+
+24
+00:01:22.546 --> 00:01:26.632
+Un circuit, c’est un chemin fermé où le courant fait le tour, comme une ronde.
+
+25
+00:01:28.932 --> 00:01:30.546
+Et pour arroser tout seul ?
+
+26
+00:01:31.046 --> 00:01:34.053
+Plus tard, ce n’est plus nous qui fermerons l’interrupteur.
+
+27
+00:01:34.553 --> 00:01:37.700
+Le capteur et le programme décideront à notre place !
+
+28
+00:01:40.000 --> 00:01:41.613
+Bravo, tu as bien suivi !
+
+29
+00:01:42.113 --> 00:01:45.120
+Dans la mission, tu vas construire le circuit de la pompe.
+
+30
+00:01:45.620 --> 00:01:46.677
+À toi de jouer !
