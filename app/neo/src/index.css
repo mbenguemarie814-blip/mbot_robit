@@ -219,3 +219,25 @@ button:disabled {
   outline: 3px solid #2563eb;
   outline-offset: 3px;
 }
+
+/* Accueil grand écran : les tailles suivent la place disponible */
+.ge-centre { container-type: size; }
+.ge-scene { container-type: size; }
+.ge-scene-boite {
+  /* même forme que la maquette (680 × 498), la plus grande qui tienne */
+  width: min(100cqw, 100cqh * 680 / 498);
+  aspect-ratio: 680 / 498;
+  font-size: clamp(10px, min(2.35cqw, 3.2cqh), 16px);
+}
+.ge-btn { transition: transform 120ms ease, box-shadow 120ms ease; }
+.ge-btn:hover { transform: translateY(-2px); }
+.ge-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgb(0 0 0 / 0.12); }
+
+@keyframes ge-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes ge-scintille { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+.ge-flotte { animation: ge-flotte 3s ease-in-out infinite; }
+.ge-scintille { animation: ge-scintille 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ge-flotte, .ge-scintille { animation: none; }
+  .ge-btn, .ge-btn:hover, .ge-btn:active { transition: none; transform: none; }
+}

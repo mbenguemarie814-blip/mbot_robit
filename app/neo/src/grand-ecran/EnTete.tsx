@@ -4,7 +4,7 @@
 import { useEquipe } from "@/lib/store";
 import { useRobot } from "@/hooks/use-robot";
 import type { Route } from "@/lib/router";
-import { aller, type Rubrique, rubriqueDe } from "./navigation";
+import { aller, setSurvol, type Rubrique, rubriqueDe } from "./navigation";
 
 const MENU: { id: Rubrique; emoji: string; label: string; couleur: string; to: Route }[] = [
     { id: "accueil", emoji: "🏠", label: "Accueil", couleur: "#2563EB", to: { page: "accueil" } },
@@ -35,9 +35,13 @@ export function EnTete({ route }: { route: Route }) {
                     return (
                         <button
                             key={m.id}
-                            onClick={() => aller(m.to)}
+                            onClick={() => { setSurvol(null); aller(m.to); }}
+                            onPointerEnter={() => setSurvol(m.id)}
+                            onPointerLeave={() => setSurvol(null)}
+                            onFocus={() => setSurvol(m.id)}
+                            onBlur={() => setSurvol(null)}
                             aria-current={on ? "page" : undefined}
-                            className={`flex h-[46px] items-center gap-2 rounded-[23px] pl-4 pr-5 text-[16.5px] font-black transition-colors max-lg:pl-3 max-lg:pr-4 max-lg:text-[15px] ${on ? "text-white" : "text-[#1B3A5C] hover:bg-[#EEF4FF]"}`}
+                            className={`flex h-[46px] items-center gap-2 whitespace-nowrap rounded-[23px] pl-4 pr-5 text-[16.5px] font-black transition-colors max-lg:pl-3 max-lg:pr-4 max-lg:text-[15px] ${on ? "text-white" : "text-[#1B3A5C] hover:bg-[#EEF4FF]"}`}
                             style={on ? { background: m.couleur, boxShadow: `0 6px 14px ${m.couleur}55` } : undefined}
                         >
                             <span aria-hidden="true" className="text-lg">{m.emoji}</span>
@@ -72,7 +76,7 @@ function Binome() {
             className="flex h-[46px] shrink-0 items-center gap-2 rounded-[23px] bg-white pl-1.5 pr-2 shadow-[0_8px_20px_rgb(27_58_92/0.08)]"
         >
             <span className="grid size-[34px] place-items-center rounded-full bg-gradient-to-br from-[#2563EB] to-[#7C3AED] text-[13px] font-black text-white">{initiales}</span>
-            <span className="max-w-[180px] truncate whitespace-nowrap text-[14.5px] font-black text-[#1B3A5C] max-lg:hidden">{noms}</span>
+            <span className="max-w-[180px] truncate whitespace-nowrap text-[14.5px] font-black text-[#1B3A5C] max-xl:hidden">{noms}</span>
             <span aria-hidden="true" className={`mx-1.5 size-2.5 rounded-full ${isConnected ? "bg-[#22C55E]" : "bg-[#E5484D]"}`} />
         </button>
     );
