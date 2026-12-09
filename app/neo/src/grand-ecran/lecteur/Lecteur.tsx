@@ -14,6 +14,7 @@ import { Intro } from "./etapes/Intro";
 import { Video } from "./etapes/Video";
 import { Lecon } from "./etapes/Lecon";
 import { Activite } from "./etapes/Activite";
+import { Quiz } from "./etapes/Quiz";
 
 /** Pose de Néo et couleur de la colonne de droite, selon l'étape. */
 const POSE: Record<EtapeId, { image: string; alt: string; fond: string }> = {
@@ -193,6 +194,7 @@ function ContenuEtape({ etape, ...p }: { etape: EtapeId } & EtapeProps): ReactNo
         case "video": return <Video {...p} />;
         case "lecon": return <Lecon {...p} />;
         case "act": return <Activite {...p} />;
+        case "quiz": return <Quiz {...p} />;
     }
     return (
         <div className="grid flex-1 place-items-center rounded-3xl border-2 border-dashed border-[#1B3A5C]/15 p-6 text-center">
