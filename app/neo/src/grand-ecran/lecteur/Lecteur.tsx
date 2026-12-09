@@ -10,6 +10,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { ETAPES, type ContenuProjet, type ContenuSeance, type EtapeId, type SeanceGE, type Theme } from "../donnees/seances";
 import { marquerEtapesFaites, useEtapesFaites, useProgression } from "../progression";
 import { lienSeance } from "../apprendre/PageApprendre";
+import { Intro } from "./etapes/Intro";
+import { Video } from "./etapes/Video";
+import { Lecon } from "./etapes/Lecon";
 
 /** Pose de Néo et couleur de la colonne de droite, selon l'étape. */
 const POSE: Record<EtapeId, { image: string; alt: string; fond: string }> = {
@@ -27,7 +30,7 @@ function titreEtape(id: EtapeId, p: ContenuProjet): string {
     switch (id) {
         case "intro": return "L'histoire du jour";
         case "video": return p.video.titre;
-        case "lecon": return "Les idées à retenir";
+        case "lecon": return "Les 3 idées à comprendre";
         case "act": return p.activite.titre;
         case "quiz": return "Petit quiz";
         case "mission": return p.mission.titre;
@@ -39,6 +42,8 @@ export interface EtapeProps {
     seance: ContenuSeance;
     projet: ContenuProjet;
     theme: Theme;
+    /** Kit Scratch de l'app pour ce projet (image, bouton « Ouvrir dans Scratch »). */
+    kit?: string;
 }
 
 export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: EtapeId; contenu: ContenuSeance }) {
@@ -59,13 +64,13 @@ export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: E
     return (
         <div className="ge-lecteur flex h-full flex-col gap-[clamp(8px,1.4dvh,14px)] pb-[clamp(10px,2dvh,20px)]">
             {/* ── Barre du haut ── */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 xl:flex-nowrap">
                 <button onClick={() => lienSeance(seance.n)} className="ge-btn flex h-12 items-center gap-1.5 rounded-full bg-white px-4 text-[15px] font-black shadow-[0_6px_14px_rgb(27_58_92/0.08)]">
                     <span aria-hidden="true">←</span> Mon parcours
                 </button>
-                <div className="flex min-w-0 flex-col leading-tight">
+                <div className="flex min-w-0 flex-1 flex-col leading-tight xl:max-w-[260px]">
                     <span className="text-[13px] font-black text-[#B45309]">SÉANCE {seance.n} · {contenu.motARetenir}</span>
-                    <span className="truncate text-[clamp(17px,2.4dvh,21px)] font-black">{contenu.titre}</span>
+                    <span className="line-clamp-2 text-[clamp(16px,2.2dvh,19px)] font-black">{contenu.titre}</span>
                 </div>
                 <div className="ge-lecteur-onglets mx-auto">
                     <Onglets actif={i} faites={faites} onChoisir={aller} />
@@ -81,7 +86,7 @@ export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: E
                         <span className="text-[13px] font-extrabold text-[#8A9AB0]"><span aria-hidden="true">⏱️</span> {e.duree}</span>
                     </div>
                     <h1 id="ge-titre-etape" className="m-0 text-[clamp(24px,3.6dvh,32px)] font-black leading-tight">{titreEtape(e.id, projet)}</h1>
-                    <ContenuEtape etape={e.id} seance={contenu} projet={projet} theme={theme} />
+                    <ContenuEtape key={`${e.id}-${theme}`} etape={e.id} seance={contenu} projet={projet} theme={theme} kit={seance.kits[theme]} />
                 </section>
                 <aside aria-label="Néo te dit" className="ge-lecteur-neo relative flex w-[clamp(200px,20vw,290px)] shrink-0 flex-col justify-between p-5" style={{ background: POSE[e.id].fond }}>
                     <div className="rounded-[18px] bg-white px-4 py-3 shadow-[0_8px_18px_rgb(27_58_92/0.10)]" aria-live="polite">
@@ -146,7 +151,7 @@ function Onglets({ actif, faites, onChoisir }: { actif: number; faites: number; 
                         aria-selected={on}
                         tabIndex={on ? 0 : -1}
                         onClick={() => onChoisir(j)}
-                        className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14px] font-black transition-colors max-xl:px-2 max-xl:text-[13px] ${on ? "bg-[#F59E0B] text-white" : fait ? "bg-[#E7F9EE] text-[#16803D]" : "text-[#4A6480] hover:bg-[#F3F6FA]"}`}
+                        className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14px] font-black transition-colors max-[1500px]:px-2.5 max-[1500px]:text-[13.5px] max-xl:px-2 max-xl:text-[13px] ${on ? "bg-[#F59E0B] text-white" : fait ? "bg-[#E7F9EE] text-[#16803D]" : "text-[#4A6480] hover:bg-[#F3F6FA]"}`}
                     >
                         <span aria-hidden="true">{fait ? "✓" : e.icone}</span>
                         <span className="ge-onglet-nom">{e.nom}</span>
@@ -181,7 +186,12 @@ function ChoixTheme({ theme, onChange }: { theme: Theme; onChange: (t: Theme) =>
 
 // ─── Le contenu de l'étape (rempli étape par étape) ─────────────────────────
 
-function ContenuEtape({ etape }: { etape: EtapeId } & EtapeProps): ReactNode {
+function ContenuEtape({ etape, ...p }: { etape: EtapeId } & EtapeProps): ReactNode {
+    switch (etape) {
+        case "intro": return <Intro {...p} />;
+        case "video": return <Video {...p} />;
+        case "lecon": return <Lecon {...p} />;
+    }
     return (
         <div className="grid flex-1 place-items-center rounded-3xl border-2 border-dashed border-[#1B3A5C]/15 p-6 text-center">
             <p className="m-0 font-bold text-[#8A9AB0]">Le contenu de l'étape « {ETAPES.find((x) => x.id === etape)?.nom} » arrive à la prochaine étape du chantier.</p>
