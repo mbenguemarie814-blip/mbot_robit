@@ -272,3 +272,13 @@ button:disabled {
 @keyframes ge-secoue { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .ge-secoue { animation: ge-secoue 0.4s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { .ge-secoue { animation: none; } }
+
+/* Lecteur de séance, tablette couchée (moins de 1280 px) : seul l'onglet
+   actif garde son nom à l'écran, les autres gardent l'icône (le nom reste
+   lu par les lecteurs d'écran) ; la barre du haut tient sur une ligne. */
+@media (max-width: 1279px) and (orientation: landscape) {
+  .ge-lecteur-onglets [role="tab"][aria-selected="false"] .ge-onglet-nom {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .ge-lecteur-onglets [role="tab"] { min-width: 44px; justify-content: center; }
+}

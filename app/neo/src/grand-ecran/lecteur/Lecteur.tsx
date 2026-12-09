@@ -15,6 +15,8 @@ import { Video } from "./etapes/Video";
 import { Lecon } from "./etapes/Lecon";
 import { Activite } from "./etapes/Activite";
 import { Quiz } from "./etapes/Quiz";
+import { Mission } from "./etapes/Mission";
+import { Bilan } from "./etapes/Bilan";
 
 /** Pose de Néo et couleur de la colonne de droite, selon l'étape. */
 const POSE: Record<EtapeId, { image: string; alt: string; fond: string }> = {
@@ -36,7 +38,7 @@ function titreEtape(id: EtapeId, p: ContenuProjet): string {
         case "act": return p.activite.titre;
         case "quiz": return "Petit quiz";
         case "mission": return p.mission.titre;
-        case "bilan": return "Bilan de la séance";
+        case "bilan": return "Bravo, séance terminée !";
     }
 }
 
@@ -66,11 +68,11 @@ export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: E
     return (
         <div className="ge-lecteur flex h-full flex-col gap-[clamp(8px,1.4dvh,14px)] pb-[clamp(10px,2dvh,20px)]">
             {/* ── Barre du haut ── */}
-            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 xl:flex-nowrap">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 max-xl:gap-x-3 xl:flex-nowrap">
                 <button onClick={() => lienSeance(seance.n)} className="ge-btn flex h-12 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[15px] font-black shadow-[0_6px_14px_rgb(27_58_92/0.08)]">
                     <span aria-hidden="true">←</span> Mon parcours
                 </button>
-                <div className="flex min-w-[170px] flex-1 flex-col leading-tight xl:max-w-[260px]">
+                <div className="flex min-w-[140px] flex-1 flex-col leading-tight xl:max-w-[260px]">
                     <span className="text-[13px] font-black text-[#B45309]">SÉANCE {seance.n} · {contenu.motARetenir}</span>
                     <span className="line-clamp-2 text-[clamp(16px,2.2dvh,19px)] font-black">{contenu.titre}</span>
                 </div>
@@ -120,7 +122,7 @@ export function Lecteur({ seance, etape, contenu }: { seance: SeanceGE; etape: E
                     </button>
                 ) : (
                     <button onClick={terminer} className="ge-btn h-[52px] shrink-0 rounded-full bg-[#16A34A] px-7 text-[17px] font-black text-white shadow-[0_6px_0_#15803D]">
-                        ✓ Terminer et revenir au parcours
+                        <span aria-hidden="true">✓</span> Séance terminée
                     </button>
                 )}
             </div>
@@ -153,6 +155,7 @@ function Onglets({ actif, faites, onChoisir }: { actif: number; faites: number; 
                         aria-selected={on}
                         tabIndex={on ? 0 : -1}
                         onClick={() => onChoisir(j)}
+                        title={e.nom}
                         className={`flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14px] font-black transition-colors max-[1500px]:px-2.5 max-[1500px]:text-[13.5px] max-xl:px-2 max-xl:text-[13px] ${on ? "bg-[#F59E0B] text-white" : fait ? "bg-[#E7F9EE] text-[#16803D]" : "text-[#4A6480] hover:bg-[#F3F6FA]"}`}
                     >
                         <span aria-hidden="true">{fait ? "✓" : e.icone}</span>
@@ -172,7 +175,7 @@ function ChoixTheme({ theme, onChange }: { theme: Theme; onChange: (t: Theme) =>
         <button
             onClick={() => onChange(t)}
             aria-pressed={theme === t}
-            className={`flex h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-black ${theme === t ? "text-white" : "text-[#4A6480] hover:bg-[#F3F6FA]"}`}
+            className={`flex h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-black max-xl:px-3 ${theme === t ? "text-white" : "text-[#4A6480] hover:bg-[#F3F6FA]"}`}
             style={theme === t ? { background: couleur } : undefined}
         >
             <span aria-hidden="true">{icone}</span> {label}
@@ -195,10 +198,7 @@ function ContenuEtape({ etape, ...p }: { etape: EtapeId } & EtapeProps): ReactNo
         case "lecon": return <Lecon {...p} />;
         case "act": return <Activite {...p} />;
         case "quiz": return <Quiz {...p} />;
+        case "mission": return <Mission {...p} />;
+        case "bilan": return <Bilan {...p} />;
     }
-    return (
-        <div className="grid flex-1 place-items-center rounded-3xl border-2 border-dashed border-[#1B3A5C]/15 p-6 text-center">
-            <p className="m-0 font-bold text-[#8A9AB0]">Le contenu de l'étape « {ETAPES.find((x) => x.id === etape)?.nom} » arrive à la prochaine étape du chantier.</p>
-        </div>
-    );
 }
