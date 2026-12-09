@@ -229,6 +229,8 @@ button:disabled {
   aspect-ratio: 680 / 498;
   font-size: clamp(10px, min(2.35cqw, 3.2cqh), 16px);
 }
+.ge-carte { transition: transform 180ms ease, box-shadow 180ms ease; }
+.ge-carte:hover { transform: translateY(-6px) rotate(-0.5deg); }
 .ge-btn { transition: transform 120ms ease, box-shadow 120ms ease; }
 .ge-btn:hover { transform: translateY(-2px); }
 .ge-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgb(0 0 0 / 0.12); }
@@ -239,5 +241,5 @@ button:disabled {
 .ge-scintille { animation: ge-scintille 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .ge-flotte, .ge-scintille { animation: none; }
-  .ge-btn, .ge-btn:hover, .ge-btn:active { transition: none; transform: none; }
+  .ge-btn, .ge-btn:hover, .ge-btn:active, .ge-carte, .ge-carte:hover { transition: none; transform: none; }
 }

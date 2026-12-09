@@ -4,6 +4,7 @@
 // disponible (unités cqh / cqw du conteneur).
 
 import { useEquipe } from "@/lib/store";
+import { useRobot } from "@/hooks/use-robot";
 import { aller, useSurvol, type Rubrique } from "./navigation";
 import { useProgression } from "./progression";
 
@@ -18,11 +19,87 @@ export function AccueilGE() {
     return (
         <div className="flex h-full flex-col">
             <PartieCentrale />
-            {/* Étape 4 : les 4 cartes */}
-            <section aria-label="Que veux-tu faire ?" className="h-[clamp(200px,35dvh,318px)] shrink-0 pb-[30px]">
-                <div className="h-full rounded-[32px] border-2 border-dashed border-[#1B3A5C]/15" />
-            </section>
+            <Cartes />
         </div>
+    );
+}
+
+// ─── Les 4 grandes cartes du bas ────────────────────────────────────────────
+
+interface Carte {
+    titre: string;
+    texte: string;
+    etiquette: string;
+    couleur: string;
+    /** Fond de la partie image (dégradé), ou photo plein cadre. */
+    fond?: string;
+    image: string;
+    /** Taille et marge haute de l'image, en % de la partie image (comme la maquette). */
+    imageH?: string;
+    imageMt?: string;
+    photo?: { alt: string; position: string };
+    ouvrir: () => void;
+}
+
+function Cartes() {
+    const { seance, badges, seancesFinies } = useProgression();
+    const { isConnected } = useRobot();
+    const s = (n: number) => (n > 1 ? "s" : "");
+
+    const cartes: Carte[] = [
+        {
+            titre: "Apprendre", texte: "Tes séances et tes missions", etiquette: `Séance ${seance.n}`, couleur: "#F59E0B",
+            fond: "linear-gradient(160deg, #FFE9A8, #FFD45C)", image: "neo-lit.png", imageH: "84%", imageMt: "5%",
+            ouvrir: () => aller({ page: "apprendre" }),
+        },
+        {
+            titre: "Créer", texte: "Code avec les blocs Scratch", etiquette: "Atelier", couleur: "#7C3AED",
+            fond: "linear-gradient(160deg, #E4D6FF, #C4A8FF)", image: "neo-code.png", imageH: "72%", imageMt: "15%",
+            ouvrir: () => aller({ page: "coder" }),
+        },
+        {
+            titre: "Mon robot", texte: isConnected ? "Néo est relié : pilote-le !" : "Relie Néo et pilote-le", etiquette: isConnected ? "Connecté" : "Non connecté", couleur: "#16803D",
+            image: "photo-robot.jpg", photo: { alt: "Des élèves programment un robot", position: "50% 35%" },
+            ouvrir: () => aller({ page: isConnected ? "controler" : "connecter" }),
+        },
+        {
+            titre: "Mes badges", texte: `${badges} badge${s(badges)} · ${seancesFinies} séance${s(seancesFinies)} finie${s(seancesFinies)}`, etiquette: `⭐ ${badges}`, couleur: "#DB2777",
+            fond: "linear-gradient(160deg, #FFD6EA, #FFA8CF)", image: "neo-saute.png", imageH: "86%", imageMt: "4%",
+            ouvrir: () => aller({ page: "projets" }),
+        },
+    ];
+
+    return (
+        <section aria-label="Que veux-tu faire ?" className="grid h-[clamp(200px,35dvh,318px)] shrink-0 grid-cols-4 gap-5 pb-[30px]">
+            {cartes.map((c) => (
+                <button
+                    key={c.titre}
+                    onClick={c.ouvrir}
+                    aria-label={`${c.titre} : ${c.texte} (${c.etiquette.replace("⭐", "étoiles :")})`}
+                    className="ge-carte flex min-h-0 flex-col overflow-hidden rounded-[32px] border-[3px] border-white bg-white text-left shadow-[0_14px_30px_rgb(27_58_92/0.12)]"
+                >
+                    <div className="relative flex min-h-0 w-full flex-1 items-start justify-center overflow-hidden" style={{ background: c.fond ?? "#fff" }}>
+                        {c.photo ? (
+                            <img src={`/assets/grand-ecran/${c.image}`} alt={c.photo.alt} className="absolute inset-0 size-full object-cover" style={{ objectPosition: c.photo.position }} />
+                        ) : (
+                            <img src={`/assets/grand-ecran/${c.image}`} alt="" className="object-contain" style={{ height: c.imageH, marginTop: c.imageMt }} />
+                        )}
+                        <span className="absolute left-3.5 top-3.5 rounded-[14px] px-3 py-[5px] text-[13px] font-black text-white shadow-[0_4px_10px_rgb(0_0_0/0.15)]" style={{ background: c.couleur }}>
+                            {c.etiquette}
+                        </span>
+                    </div>
+                    <div className="flex w-full items-center gap-3 px-[18px] max-xl:gap-2 max-xl:px-3.5 pb-[clamp(10px,2dvh,18px)] pt-[clamp(8px,1.8dvh,16px)]">
+                        <div className="flex min-w-0 grow flex-col gap-[3px]">
+                            <span className="text-[clamp(18px,2.4dvh,22px)] font-black text-[#1B3A5C]">{c.titre}</span>
+                            <span className="line-clamp-2 text-[clamp(12.5px,1vw,14px)] font-extrabold leading-[1.3] text-[#5B6F86]">{c.texte}</span>
+                        </div>
+                        <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full shadow-[0_5px_0_rgb(0_0_0/0.15)] max-xl:size-11" style={{ background: c.couleur }}>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                        </span>
+                    </div>
+                </button>
+            ))}
+        </section>
     );
 }
 
