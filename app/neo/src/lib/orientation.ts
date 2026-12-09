@@ -10,6 +10,10 @@ export const LANDSCAPE_PAGES = new Set(["coder", "controler"]);
 
 /** Téléphone ou petite tablette tactile (pas un ordinateur). */
 export function isPhone(): boolean {
+    // Une petite tablette (ex. iPad mini) affichée en version grand écran
+    // (≥ 768 × 600, voir grand-ecran/useGrandEcran.ts) n'est pas un téléphone :
+    // pas de plein écran forcé ni d'écran « passe à l'horizontale ».
+    if (window.matchMedia("(min-width: 768px) and (min-height: 600px)").matches) return false;
     return window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
 }
 

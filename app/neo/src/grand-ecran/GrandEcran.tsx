@@ -8,6 +8,9 @@ import { EnTete } from "./EnTete";
 import { AccueilGE } from "./Accueil";
 import { Decor } from "./Decor";
 
+/** Pages téléphone affichées sur toute la largeur du cadre. */
+const PLEINE_LARGEUR = new Set<Route["page"]>(["coder", "controler"]);
+
 export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
     return (
         <div className="ge-root relative flex h-dvh flex-col overflow-hidden">
@@ -17,8 +20,14 @@ export function GrandEcran({ route, page }: { route: Route; page: ReactNode }) {
                 {route.page === "accueil" ? (
                     <AccueilGE />
                 ) : (
-                    // Étape 6 : la page téléphone, au centre, dans un cadre arrondi
-                    <div className="mx-auto mb-6 h-[calc(100%-24px)] max-w-3xl overflow-auto rounded-[32px] bg-white/60 shadow-[0_10px_30px_-12px_rgb(27_58_92/0.25)]">
+                    // En attendant leur version grand écran : la page téléphone,
+                    // inchangée, au centre dans un cadre arrondi. Coder et
+                    // Contrôler prennent toute la largeur (ils sont faits pour
+                    // l'horizontale) ; les autres pages restent étroites.
+                    // Le cadre défile à l'intérieur si besoin, jamais la page.
+                    <div
+                        className={`ge-cadre mx-auto h-[calc(100%-24px)] overflow-auto rounded-[32px] bg-[#F6F9FD] shadow-[0_10px_30px_-12px_rgb(27_58_92/0.25)] ${PLEINE_LARGEUR.has(route.page) ? "w-full" : "max-w-3xl"}`}
+                    >
                         {page}
                     </div>
                 )}
