@@ -243,3 +243,27 @@ button:disabled {
   .ge-flotte, .ge-scintille { animation: none; }
   .ge-btn, .ge-btn:hover, .ge-btn:active, .ge-carte, .ge-carte:hover { transition: none; transform: none; }
 }
+
+/* ─── Tablette (ou grand écran) tenue debout ─────────────────────────────────
+   La photo de classe disparaît : Néo et le titre suffisent.
+   Les 4 cartes passent en 2 × 2. */
+@media (orientation: portrait) {
+  .ge-root .ge-texte { width: 58%; }
+  .ge-root .ge-photo { display: none; }
+  .ge-root .ge-scene-boite {
+    width: min(100cqw, 100cqh * 320 / 440);
+    aspect-ratio: 320 / 440;
+    font-size: clamp(12px, min(4.6cqw, 3.4cqh), 16px);
+  }
+  .ge-root .ge-neo { left: 8%; right: auto; top: 20%; width: 84%; height: 74%; }
+  .ge-root .ge-bulle { left: 0; right: 0; top: 0; text-align: center; border-radius: 1.25em; }
+  .ge-root .ge-bulle p { white-space: normal; }
+  .ge-root .ge-badge { left: -6%; top: auto; bottom: 4%; z-index: 1; }
+  .ge-root .ge-cartes .line-clamp-2 { font-size: 14px; }
+  .ge-root .ge-cartes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: clamp(380px, 50dvh, 640px);
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+}
